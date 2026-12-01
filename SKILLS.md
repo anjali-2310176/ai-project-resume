@@ -12,10 +12,12 @@ Small, reusable instruction sets for this project. Each one lives in
 
 ## How they fit the phases
 
+- Phase 0 Account safety (IAM user, budget alert) — `aws-console-guide`, `explain-concept`
 - Phase 1 DynamoDB table — `free-tier-check`, `aws-console-guide`
 - Phase 2 Lambda and IAM role — `free-tier-check`, `aws-console-guide`, `explain-concept`
 - Phase 3 API Gateway and CORS — `aws-console-guide`, `explain-concept`
 - Phase 4 S3 static site — `free-tier-check`, `aws-console-guide`
 - Phase 5 Test, README, diagram — `readme-writer`
+- Phase 6 Demo video — [docs/demo-video.md](docs/demo-video.md)
 
 Every phase ends with a 3-sentence recap and one check question.

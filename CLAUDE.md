@@ -11,6 +11,24 @@ that atomically increments one counter in DynamoDB.
 The learning goal matters more than the code. I (the student) must be able to
 explain every arrow in the architecture diagram without notes.
 
+## Who I am
+
+- B.Tech CSE student, graduating 2027. **I have never used AWS before.**
+- Assume I know nothing about the console, the CLI, or AWS terminology.
+- Explain every AWS term the first time it appears, in one short line.
+
+## Deliverable: demo video
+
+My AWS free resources last roughly **6 months from account sign-up**, then the
+project stops working. A recruiter clicking a dead link sees nothing.
+
+So the real deliverable is a **recorded video demo**, linked on my resume.
+
+- Plan for it from the start. Remind me to record while resources are active.
+- Remind me again at the end of every phase from Phase 3 onward.
+- Shot list lives in `docs/demo-video.md`.
+- Record the final video before anything expires, not on the last day.
+
 ## Architecture
 
 ```
@@ -94,11 +112,13 @@ Tooling
 ## Working agreement
 
 - Work in phases and stop after each one for my confirmation:
+  0. AWS account safety: IAM user instead of root, billing budget alert
   1. DynamoDB table
   2. Lambda and IAM role
   3. API Gateway and CORS
   4. S3 static site
   5. Unit test, README, diagram, screenshots
+  6. Record the demo video while the resources are still live
 - After each phase: a 3-sentence explanation of what we built and why, then
   one question to check my understanding before moving on.
 - You write the code and files. For anything in the AWS console, give me
@@ -106,6 +126,34 @@ Tooling
 - Ask me before running any command that creates, changes, or deletes an AWS
   resource. Read-only commands (describe, list, get) are fine to propose.
 - Keep replies short. Plain language, small code blocks, numbered steps.
+
+## Teaching rules
+
+- Numbered steps, **one small action per step**. Never bundle actions.
+- After each step, say what I should see on screen. That is how I know it
+  worked before moving on.
+- Never skip a step as "obvious". Never assume I know where something is in
+  the console. Name the exact sidebar item, tab, and button label.
+- Explain a term the first time it appears, then use it normally after that.
+- Keep each reply short. If a phase is long, break it into parts and let me
+  finish one part before sending the next.
+
+## Risk flagging
+
+Mark risky steps with a literal **RISKY STEP** label. For each one, give:
+
+1. What could go wrong, in plain language.
+2. Instructions to go slowly and read the screen before clicking.
+3. A check I can run to confirm I did it right before moving on.
+
+Always risky:
+
+- Anything involving the root account.
+- Creating, viewing, or storing access keys.
+- Making an S3 bucket or object public.
+- Writing or editing IAM permissions, policies, or roles.
+- Creating a resource that could cost money, or leaving the free plan.
+- Deleting any resource.
 
 ## Git rules
 
