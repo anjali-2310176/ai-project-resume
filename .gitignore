@@ -1,0 +1,44 @@
+# AWS credentials and config — never commit these
+.aws/
+credentials
+*.pem
+*.ppk
+aws-exports.js
+
+# Environment and secrets
+.env
+.env.*
+!.env.example
+*.key
+secrets.json
+
+# Infrastructure as code state (optional Phase 6)
+.terraform/
+*.tfstate
+*.tfstate.*
+*.tfvars
+!*.tfvars.example
+.aws-sam/
+samconfig.toml
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+env/
+.pytest_cache/
+.coverage
+htmlcov/
+*.egg-info/
+
+# Lambda build artifacts
+*.zip
+package/
+
+# OS and editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+*.swp
