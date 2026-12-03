@@ -7,8 +7,8 @@ sized to finish well before the context window fills.
 
 ## Current status
 
-**Next session:** 2 (the agent)
-**Last completed:** 1 - foundations
+**Next session:** 3 (benchmark harness)
+**Last completed:** 2 - ReAct agent
 **Blockers:** none
 
 Provider: OpenRouter, model `baidu/ernie-5.5-flash-preview:free`.
