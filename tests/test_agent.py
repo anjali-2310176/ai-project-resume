@@ -14,6 +14,7 @@ class FakeReply:
     text: str
     prompt_tokens: int = 10
     completion_tokens: int = 5
+    latency_ms: float = 1.0
 
 
 class FakeLLM:

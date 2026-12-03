@@ -58,6 +58,9 @@ class AgentResult:
     completion_tokens: int = 0
     latency_ms: float = 0.0
     stop_reason: str = "final_answer"
+    # One entry per LLM call. Needed for latency percentiles, because the
+    # total hides how individual calls behaved.
+    call_latencies: list[float] = field(default_factory=list)
 
     @property
     def total_tokens(self) -> int:
@@ -114,6 +117,7 @@ class Agent:
             result.llm_calls += 1
             result.prompt_tokens += reply.prompt_tokens
             result.completion_tokens += reply.completion_tokens
+            result.call_latencies.append(reply.latency_ms)
 
             thought, action, action_input, final = _parse(reply.text)
 
