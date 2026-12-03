@@ -250,7 +250,7 @@ touched only once at the end. The README reports both numbers.
 | D2 | Local MiniLM embeddings | OpenAI embedding API | Free, ~5ms on M1, no network hop. An embedding API call would cost as much latency as the call being cached |
 | D3 | NumPy brute-force search | FAISS, HNSW, vector DB | At a few thousand entries a single matrix multiply takes ~2ms. FAISS adds a dependency and index-tuning for no gain. **This is measured and reported, not assumed** |
 | D4 | SQLite | Redis, Postgres | No server to run, single file, built into Python |
-| D5 | Groq free tier | OpenAI, Anthropic | Free, no card, very fast, OpenAI-compatible API so the provider can be swapped |
+| D5 | OpenRouter free tier (`ernie-5.5-flash`) | Groq, Gemini direct | Groq and Gemini were unavailable or retired. The client speaks the OpenAI API format, so switching provider is one line in `.env` - which is exactly why two provider failures cost no code changes. Model chosen by measurement: 589ms and 29 output tokens, against 2188ms and 139 for the runner-up |
 | D6 | Benchmark before cache | Build cache first | Cannot claim a saving without a measured baseline |
 | D7 | Temperature 0 | Default sampling | Caching a random output is incoherent. Determinism is a precondition for the cache to make sense |
 

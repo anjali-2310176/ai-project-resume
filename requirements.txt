@@ -1,0 +1,8 @@
+# Session 1
+openai>=1.40          # OpenAI-compatible client; works with Gemini, Groq, OpenRouter, Ollama
+python-dotenv>=1.0    # loads the .env file
+pytest>=8.0           # tests
+
+# Added in session 4
+# numpy
+# sentence-transformers

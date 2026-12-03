@@ -7,9 +7,12 @@ sized to finish well before the context window fills.
 
 ## Current status
 
-**Next session:** 1
-**Last completed:** none
+**Next session:** 2 (the agent)
+**Last completed:** 1 - foundations
 **Blockers:** none
+
+Provider: OpenRouter, model `baidu/ernie-5.5-flash-preview:free`.
+Free models rate-limit (429s seen); if it blocks, switch to Ollama in `.env`.
 
 > Update these three lines at the end of every session. They are the first
 > thing a new chat reads.
