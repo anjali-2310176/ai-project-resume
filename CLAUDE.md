@@ -80,3 +80,11 @@ Minimum necessary length, without omitting essential information.
 - Short conventional commit messages in my voice, e.g. `feat: add semantic
   cache lookup`.
 - Do not push without asking me first.
+
+## Session workflow
+
+Work is split into 6 sessions, one per chat. See `docs/sessions.md`.
+
+- At the start of a chat, read `docs/sessions.md` and continue from **Current status**.
+- At about 70% context, wrap up: update status, commit, stop.
+- Keep responses short. No large dumps unless asked.
