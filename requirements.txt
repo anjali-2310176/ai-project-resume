@@ -3,6 +3,10 @@ openai>=1.40          # OpenAI-compatible client; works with Gemini, Groq, OpenR
 python-dotenv>=1.0    # loads the .env file
 pytest>=8.0           # tests
 
-# Added in session 4
-# numpy
-# sentence-transformers
+
+
+
+
+# Session 4
+model2vec>=0.3         # static embeddings, no PyTorch needed
+numpy>=1.26

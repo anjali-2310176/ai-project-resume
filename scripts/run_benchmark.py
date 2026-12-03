@@ -7,6 +7,7 @@
 """
 
 import argparse
+from pathlib import Path
 
 from agentcache.agent.react import Agent
 from agentcache.benchmark.report import print_summary, save, summarise
@@ -20,9 +21,16 @@ def main() -> None:
     parser.add_argument("--limit", type=int, default=0, help="run only the first N tasks")
     parser.add_argument("--batch", type=int, default=0, help="run at most N new tasks this time")
     parser.add_argument("--resume", action="store_true", help="keep results already saved")
-    parser.add_argument("--label", default="baseline (no cache)")
-    parser.add_argument("--out", default="results/baseline.json")
+    parser.add_argument("--cache", action="store_true", help="run with the semantic cache on")
+    parser.add_argument("--threshold", type=float, default=None, help="similarity threshold")
+    parser.add_argument("--fresh", action="store_true", help="delete cache.db before running")
+    parser.add_argument("--label", default=None)
+    parser.add_argument("--out", default=None)
     args = parser.parse_args()
+
+    # Sensible defaults so the two runs never overwrite each other's results.
+    args.label = args.label or ("cache on" if args.cache else "baseline (no cache)")
+    args.out = args.out or ("results/cached.json" if args.cache else "results/baseline.json")
 
     tasks = TASKS[: args.limit] if args.limit else TASKS
     completed = load_completed(args.out) if args.resume else {}
@@ -34,7 +42,24 @@ def main() -> None:
         tasks = [t for t in tasks if t.id in wanted]
 
     client = LLMClient()
-    agent = Agent(client)
+    cache = None
+    if args.cache:
+        from agentcache.cache.semantic_cache import CachedLLM, DEFAULT_THRESHOLD
+        from agentcache.cache.store import CacheStore
+        from agentcache.cache.embedder import Embedder
+
+        if args.fresh:
+            Path("cache.db").unlink(missing_ok=True)
+        embedder = Embedder()
+        cache = CachedLLM(
+            client,
+            store=CacheStore(dim=embedder.dim),
+            embedder=embedder,
+            threshold=args.threshold or DEFAULT_THRESHOLD,
+        )
+        print(f"cache: on, threshold {cache.threshold}")
+
+    agent = Agent(cache or client)
     print(f"model: {client.settings.model}")
     print(f"tasks: {len(tasks)}  ({len(completed)} already done)\n")
 
@@ -43,10 +68,10 @@ def main() -> None:
 
     rows, finished = run_all(agent, tasks, on_row=checkpoint, completed=completed)
 
-    summary = summarise(rows, args.label, extra={
-        "retries": client.retry_count,
-        "complete": finished and len(rows) == len(TASKS),
-    })
+    extra = {"retries": client.retry_count, "complete": finished and len(rows) == len(TASKS)}
+    if cache:
+        extra.update(cache.stats())
+    summary = summarise(rows, args.label, extra=extra)
     print_summary(summary)
     save(summary, rows, args.out)
 
