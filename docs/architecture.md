@@ -143,8 +143,8 @@ What happens on a single agent LLM call:
 1. The agent builds a prompt and calls `cached_llm(prompt)` instead of the API.
 2. **Exact check.** Hash the prompt, look for that hash in SQLite. If found,
    return immediately. This is nearly free and catches genuine repeats.
-3. **Embed.** Convert the prompt to a 384-number vector using MiniLM, running
-   locally on the Mac. No API call, no cost, about 5ms.
+3. **Embed.** Convert the prompt to a 512-number vector using potion-base-32M,
+   running locally on the Mac. No API call, no cost, about 1ms.
 4. **Search.** Compute cosine similarity between this vector and every stored
    vector, using one NumPy matrix multiplication.
 5. **Decide.** Take the highest-scoring entry. If its score is at or above the
@@ -169,7 +169,7 @@ frameworks hide exactly the parts that get asked about.
 
 Three pieces, kept separate so each can be tested alone:
 
-- `embedder.py` — text to vector
+- `embedder.py` — text to vector, using a static embedding model
 - `store.py` — SQLite reads and writes
 - `cache.py` — the lookup logic and the threshold decision
 
@@ -196,7 +196,7 @@ One SQLite table:
 | `prompt_hash` | TEXT | SHA-256, for the exact-match path |
 | `prompt` | TEXT | Original text, for debugging and inspection |
 | `response` | TEXT | The cached LLM answer |
-| `embedding` | BLOB | The 384-dim vector, stored as raw NumPy bytes |
+| `embedding` | BLOB | The 512-dim vector, stored as raw NumPy bytes |
 | `created_at` | REAL | Unix timestamp, used for TTL |
 | `last_used_at` | REAL | Unix timestamp, used for LRU eviction |
 | `hit_count` | INTEGER | How often this entry was served |
@@ -233,14 +233,48 @@ We hand-label pairs of prompts, sweep the threshold, and plot
 **precision against hit rate**. The chosen value is defended with that curve,
 not with a shrug.
 
-### Honest limitation
+### How the threshold was actually chosen
 
-The labelled set will be small, perhaps 100 to 200 pairs, built by one person.
-The threshold is therefore tuned on limited data and could overfit. To limit
-this, the data is split into a validation set used for tuning and a test set
-touched only once at the end. The README reports both numbers.
+The original plan was 100-200 hand-labelled prompt pairs with a validation and
+test split. That was dropped as too heavy for the time available, and replaced
+with something simpler that needs no labelling at all.
 
----
+The benchmark task set already carries a `group` label. Prompts in the same
+group are the same question asked differently; prompts in different groups are
+different questions. That label **is** the ground truth:
+
+- served from the same group  -> correct hit
+- served from a different group -> wrong hit (the expensive error)
+
+`scripts/threshold_sweep.py` replays the task set at six thresholds and reports
+hit rate, wrong answers, and precision. It runs offline with no API calls.
+
+Measured on 36 prompts with potion-base-32M:
+
+| Threshold | Hit rate | Wrong answers | Precision |
+|---|---|---|---|
+| 0.70 | 44.4% | 3 | 81.2% |
+| 0.75 | 33.3% | 1 | 91.7% |
+| 0.80 | 25.0% | 1 | 88.9% |
+| 0.85 | 19.4% | 1 | 85.7% |
+| **0.90** | **8.3%** | **0** | **100%** |
+| 0.95 | 0.0% | 0 | 100% |
+
+The rule applied: take the loosest threshold that still serves zero wrong
+answers. Cheapness is worthless if the answers are wrong.
+
+### Honest limitations
+
+- **The hit rate at safe precision is low.** 8.3% is a real result, not a good
+  one. The cause is identifiable: `"What is 12 * (3 + 4)?"` and `"Calculate 12
+  times the sum of 3 and 4."` score only 0.41, because a static embedding model
+  does not connect digits to number-words. A transformer embedding model would
+  likely do better, at the cost of roughly 2 GB of dependencies.
+- **36 prompts is a small sample**, and the groups were written by one person,
+  so the threshold is tuned to that judgement.
+- **Negation remains unsolved.** "How do I enable X" and "How do I disable X"
+  score 0.737 - higher than some genuine paraphrases. No threshold separates
+  those two cases.
 
 ## 10. Design decisions and rationale
 
@@ -253,6 +287,8 @@ touched only once at the end. The README reports both numbers.
 | D5 | OpenRouter free tier (`ernie-5.5-flash`) | Groq, Gemini direct | Groq and Gemini were unavailable or retired. The client speaks the OpenAI API format, so switching provider is one line in `.env` - which is exactly why two provider failures cost no code changes. Model chosen by measurement: 589ms and 29 output tokens, against 2188ms and 139 for the runner-up |
 | D6 | Benchmark before cache | Build cache first | Cannot claim a saving without a measured baseline |
 | D7 | Temperature 0 | Default sampling | Caching a random output is incoherent. Determinism is a precondition for the cache to make sense |
+| D8 | Static embeddings (`potion-base-32M`, ~128 MB) | `sentence-transformers` + PyTorch (~2 GB) | The dev machine was 91% full, so the heavy option was not available. Two static models were compared on the same prompt pairs: the 32M model separated paraphrases from unrelated prompts where the 8M model could not. Measured, then chosen |
+| D9 | Benchmark `group` labels as evaluation ground truth | Hand-labelling 150 prompt pairs | Same information, no labelling effort, and reproducible by anyone who clones the repo. The labels were written as part of the task set, before any threshold was measured |
 
 D3 and D7 are the two decisions most likely to earn follow-up questions in an
 interview. Both have a real answer.

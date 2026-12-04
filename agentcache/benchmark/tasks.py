@@ -75,7 +75,7 @@ TASKS: list[Task] = [
         "Look up what a cache is, then count the words in that definition.",
         "Search for the definition of a cache and tell me its word count.",
         "Find out what a cache is and count how many words the answer has.",
-    ], ("9",)),
+    ], ("10",)),
 
     # Control group: no paraphrase partners.
     Task("unique_1", "unique", "What is 7 * 8?", ("56",)),

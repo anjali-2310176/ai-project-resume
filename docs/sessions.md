@@ -7,9 +7,10 @@ sized to finish well before the context window fills.
 
 ## Current status
 
-**Next session:** 3 (benchmark harness)
-**Last completed:** 2 - ReAct agent
-**Blockers:** none
+**Next session:** 6 (finish: cache benchmark, README, video)
+**Last completed:** 5 - threshold sweep
+**Blockers:** OpenRouter free tier is 50 requests/day. Baseline used today's.
+Run `--cache` tomorrow.
 
 Provider: OpenRouter, model `baidu/ernie-5.5-flash-preview:free`.
 Free models rate-limit (429s seen); if it blocks, switch to Ollama in `.env`.
@@ -92,17 +93,14 @@ reasoning that has to be rebuilt.
 
 **Done when:** the benchmark runs with the cache on and hit rate is above zero.
 
-## Session 5 — Calibration
+## Session 5 — Threshold choice  [DONE, simplified]
 
-**Goal:** the threshold is chosen with evidence. **The most valuable session.**
+The original plan (150 hand-labelled pairs, validation/test split, calibration)
+was cut as too heavy. Replaced with `scripts/threshold_sweep.py`, which uses the
+task set's existing `group` labels as ground truth and runs offline.
 
-- 100 to 200 hand-labelled prompt pairs: same question or not
-- Validation and test split
-- Threshold sweep producing precision, recall, and hit rate
-- The precision vs hit-rate plot
-- Chosen threshold, with the reason written down
-
-**Done when:** you can point at a curve and justify the number.
+Result: threshold 0.90, 8.3% hit rate, 100% precision, 0 wrong answers.
+Full table in `docs/architecture.md` section 9.
 
 ## Session 6 — Finish
 

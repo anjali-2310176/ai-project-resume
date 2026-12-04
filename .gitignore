@@ -20,8 +20,8 @@ dist/
 *.db
 *.sqlite3
 cache.db
-results/*.json
-!results/.gitkeep
+# results are the evidence for the README, so they are committed
+
 
 # Models downloaded at runtime
 models/

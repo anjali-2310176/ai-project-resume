@@ -1,0 +1,634 @@
+{
+  "summary": {
+    "label": "baseline (no cache)",
+    "tasks": 36,
+    "llm_calls": 74,
+    "prompt_tokens": 17941,
+    "completion_tokens": 5490,
+    "total_tokens": 23431,
+    "cost_usd": 0.00399,
+    "latency_p50_ms": 1066.0,
+    "latency_p95_ms": 3316.5,
+    "success_rate_pct": 100.0,
+    "success_rate_paraphrased_pct": 100.0,
+    "success_rate_unique_pct": 100.0,
+    "retries": 6,
+    "complete": true
+  },
+  "tasks": [
+    {
+      "id": "math_a_1",
+      "group": "math_a",
+      "is_paraphrased": true,
+      "success": true,
+      "answer": "84",
+      "error": null,
+      "llm_calls": 2,
+      "prompt_tokens": 479,
+      "completion_tokens": 83,
+      "call_latencies": [
+        1044.1,
+        1518.6
+      ],
+      "steps": 2,
+      "stop_reason": "final_answer"
+    },
+    {
+      "id": "math_a_2",
+      "group": "math_a",
+      "is_paraphrased": true,
+      "success": true,
+      "answer": "84",
+      "error": null,
+      "llm_calls": 2,
+      "prompt_tokens": 484,
+      "completion_tokens": 170,
+      "call_latencies": [
+        1367.0,
+        709.7
+      ],
+      "steps": 2,
+      "stop_reason": "final_answer"
+    },
+    {
+      "id": "math_a_3",
+      "group": "math_a",
+      "is_paraphrased": true,
+      "success": true,
+      "answer": "84",
+      "error": null,
+      "llm_calls": 2,
+      "prompt_tokens": 483,
+      "completion_tokens": 83,
+      "call_latencies": [
+        2005.8,
+        895.3
+      ],
+      "steps": 2,
+      "stop_reason": "final_answer"
+    },
+    {
+      "id": "math_b_1",
+      "group": "math_b",
+      "is_paraphrased": true,
+      "success": true,
+      "answer": "12",
+      "error": null,
+      "llm_calls": 2,
+      "prompt_tokens": 470,
+      "completion_tokens": 102,
+      "call_latencies": [
+        805.0,
+        1215.8
+      ],
+      "steps": 2,
+      "stop_reason": "final_answer"
+    },
+    {
+      "id": "math_b_2",
+      "group": "math_b",
+      "is_paraphrased": true,
+      "success": true,
+      "answer": "12",
+      "error": null,
+      "llm_calls": 2,
+      "prompt_tokens": 462,
+      "completion_tokens": 189,
+      "call_latencies": [
+        642.3,
+        1078.7
+      ],
+      "steps": 2,
+      "stop_reason": "final_answer"
+    },
+    {
+      "id": "math_b_3",
+      "group": "math_b",
+      "is_paraphrased": true,
+      "success": true,
+      "answer": "12",
+      "error": null,
+      "llm_calls": 2,
+      "prompt_tokens": 480,
+      "completion_tokens": 138,
+      "call_latencies": [
+        27237.4,
+        665.2
+      ],
+      "steps": 2,
+      "stop_reason": "final_answer"
+    },
+    {
+      "id": "math_c_1",
+      "group": "math_c",
+      "is_paraphrased": true,
+      "success": true,
+      "answer": "1024",
+      "error": null,
+      "llm_calls": 3,
+      "prompt_tokens": 787,
+      "completion_tokens": 216,
+      "call_latencies": [
+        1107.9,
+        1191.0,
+        656.5
+      ],
+      "steps": 3,
+      "stop_reason": "final_answer"
+    },
+    {
+      "id": "math_c_2",
+      "group": "math_c",
+      "is_paraphrased": true,
+      "success": true,
+      "answer": "1024",
+      "error": null,
+      "llm_calls": 3,
+      "prompt_tokens": 770,
+      "completion_tokens": 220,
+      "call_latencies": [
+        830.8,
+        1279.5,
+        1066.5
+      ],
+      "steps": 3,
+      "stop_reason": "final_answer"
+    },
+    {
+      "id": "math_c_3",
+      "group": "math_c",
+      "is_paraphrased": true,
+      "success": true,
+      "answer": "1024",
+      "error": null,
+      "llm_calls": 3,
+      "prompt_tokens": 810,
+      "completion_tokens": 143,
+      "call_latencies": [
+        933.7,
+        1048.3,
+        778.8
+      ],
+      "steps": 3,
+      "stop_reason": "final_answer"
+    },
+    {
+      "id": "search_embedding_1",
+      "group": "search_embedding",
+      "is_paraphrased": true,
+      "success": true,
+      "answer": "An embedding maps text to a vector where similar meanings are close.",
+      "error": null,
+      "llm_calls": 2,
+      "prompt_tokens": 472,
+      "completion_tokens": 196,
+      "call_latencies": [
+        1610.5,
+        992.4
+      ],
+      "steps": 2,
+      "stop_reason": "final_answer"
+    },
+    {
+      "id": "search_embedding_2",
+      "group": "search_embedding",
+      "is_paraphrased": true,
+      "success": true,
+      "answer": "Embeddings are a way to represent data\u2014like words, sentences, images, or other items\u2014as vectors of numbers in a continuous, high-dimensional space. The key idea is that this numeric representation captures meaning and relationships: items with similar meaning end up close together in the space, while dissimilar items are farther apart.\n\nHere's how they work and why they matter:\n\n- **From discrete to continuous:** Computers can't directly compare the \"meaning\" of a word like \"king\" or an image of a cat. Embeddings map these items to fixed-length lists of numbers (e.g., a 300-dimensional vector), making them mathematically comparable.\n\n- **Capturing relationships:** In a good embedding space, geometric relationships reflect semantic ones. The classic example is that the vector for \"king\" minus \"man\" plus \"woman\" lands close to the vector for \"queen.\" Similar directions and distances encode similar concepts.\n\n- **How they're created:** Embeddings are typically learned by neural networks trained on large datasets. The model adjusts the vectors so that items appearing in similar contexts (or with similar labels) get similar representations. Examples include Word2Vec and GloVe for words, and modern models like BERT or sentence-transformers for text.\n\n- **Why they're useful:** Once data is embedded, you can do similarity search (find the closest items), clustering, classification, and feeding the vectors into other machine learning models. They power search engines, recommendation systems, and retrieval-augmented AI applications.\n\nIn short, an embedding turns fuzzy, human-meaningful things into precise numbers arranged so that \"closeness in the numbers\" reflects \"closeness in meaning.\"",
+      "error": null,
+      "llm_calls": 1,
+      "prompt_tokens": 214,
+      "completion_tokens": 357,
+      "call_latencies": [
+        2635.7
+      ],
+      "steps": 1,
+      "stop_reason": "final_answer"
+    },
+    {
+      "id": "search_embedding_3",
+      "group": "search_embedding",
+      "is_paraphrased": true,
+      "success": true,
+      "answer": "An embedding is a representation of data\u2014such as words, images, or other objects\u2014as vectors of real numbers in a continuous multi-dimensional space, where the positions of the vectors capture meaningful relationships (like similarity or context) between the items. In machine learning and natural language processing, embeddings map discrete inputs into dense numerical form so that mathematical operations can be performed and semantic structure is preserved (e.g., similar words end up close together). More broadly, in mathematics, an embedding is a structure-preserving injection of one object into another.",
+      "error": null,
+      "llm_calls": 1,
+      "prompt_tokens": 216,
+      "completion_tokens": 135,
+      "call_latencies": [
+        1629.4
+      ],
+      "steps": 1,
+      "stop_reason": "final_answer"
+    },
+    {
+      "id": "search_cache_1",
+      "group": "search_cache",
+      "is_paraphrased": true,
+      "success": true,
+      "answer": "A cache stores results so repeated work can be skipped.",
+      "error": null,
+      "llm_calls": 2,
+      "prompt_tokens": 463,
+      "completion_tokens": 50,
+      "call_latencies": [
+        1433.9,
+        978.7
+      ],
+      "steps": 2,
+      "stop_reason": "final_answer"
+    },
+    {
+      "id": "search_cache_2",
+      "group": "search_cache",
+      "is_paraphrased": true,
+      "success": true,
+      "answer": "A cache is a small, fast storage layer that keeps copies of frequently accessed or recently used data so future requests for that data can be served more quickly. Instead of recomputing a result or fetching it from a slower source (like a database, disk, or remote server), the system checks the cache first and returns the stored copy if it's still valid. This reduces latency, lowers load on slower backends, and saves bandwidth or computation. Caches are used at many levels, such as CPU caches, web browser caches, and application or database caches, and they typically rely on policies to decide what to store, when to evict old entries, and how to keep data fresh.",
+      "error": null,
+      "llm_calls": 1,
+      "prompt_tokens": 215,
+      "completion_tokens": 157,
+      "call_latencies": [
+        1287.3
+      ],
+      "steps": 1,
+      "stop_reason": "final_answer"
+    },
+    {
+      "id": "search_cache_3",
+      "group": "search_cache",
+      "is_paraphrased": true,
+      "success": true,
+      "answer": "The purpose of a cache is to store results so repeated work can be skipped.",
+      "error": null,
+      "llm_calls": 2,
+      "prompt_tokens": 467,
+      "completion_tokens": 58,
+      "call_latencies": [
+        624.7,
+        614.6
+      ],
+      "steps": 2,
+      "stop_reason": "final_answer"
+    },
+    {
+      "id": "search_python_1",
+      "group": "search_python",
+      "is_paraphrased": true,
+      "success": true,
+      "answer": "Guido van Rossum created Python (first released in 1991).",
+      "error": null,
+      "llm_calls": 2,
+      "prompt_tokens": 466,
+      "completion_tokens": 145,
+      "call_latencies": [
+        663.7,
+        1812.1
+      ],
+      "steps": 2,
+      "stop_reason": "final_answer"
+    },
+    {
+      "id": "search_python_2",
+      "group": "search_python",
+      "is_paraphrased": true,
+      "success": true,
+      "answer": "Python was created by Guido van Rossum, who began working on it in the late 1980s and released the first version in 1991.",
+      "error": null,
+      "llm_calls": 1,
+      "prompt_tokens": 217,
+      "completion_tokens": 189,
+      "call_latencies": [
+        1175.3
+      ],
+      "steps": 1,
+      "stop_reason": "final_answer"
+    },
+    {
+      "id": "search_python_3",
+      "group": "search_python",
+      "is_paraphrased": true,
+      "success": true,
+      "answer": "Guido van Rossum",
+      "error": null,
+      "llm_calls": 1,
+      "prompt_tokens": 214,
+      "completion_tokens": 52,
+      "call_latencies": [
+        3281.8
+      ],
+      "steps": 1,
+      "stop_reason": "final_answer"
+    },
+    {
+      "id": "wordcount_1",
+      "group": "wordcount",
+      "is_paraphrased": true,
+      "success": true,
+      "answer": "6",
+      "error": null,
+      "llm_calls": 2,
+      "prompt_tokens": 484,
+      "completion_tokens": 118,
+      "call_latencies": [
+        1212.9,
+        938.0
+      ],
+      "steps": 2,
+      "stop_reason": "final_answer"
+    },
+    {
+      "id": "wordcount_2",
+      "group": "wordcount",
+      "is_paraphrased": true,
+      "success": true,
+      "answer": "6",
+      "error": null,
+      "llm_calls": 2,
+      "prompt_tokens": 486,
+      "completion_tokens": 139,
+      "call_latencies": [
+        1756.0,
+        801.6
+      ],
+      "steps": 2,
+      "stop_reason": "final_answer"
+    },
+    {
+      "id": "wordcount_3",
+      "group": "wordcount",
+      "is_paraphrased": true,
+      "success": true,
+      "answer": "6",
+      "error": null,
+      "llm_calls": 2,
+      "prompt_tokens": 479,
+      "completion_tokens": 158,
+      "call_latencies": [
+        4795.8,
+        931.1
+      ],
+      "steps": 2,
+      "stop_reason": "final_answer"
+    },
+    {
+      "id": "mixed_1",
+      "group": "mixed",
+      "is_paraphrased": true,
+      "success": true,
+      "answer": "A cache is a store of results that lets repeated work be skipped; the definition \"A cache stores results so repeated work can be skipped.\" contains 10 words.",
+      "error": null,
+      "llm_calls": 3,
+      "prompt_tokens": 781,
+      "completion_tokens": 199,
+      "call_latencies": [
+        931.7,
+        542.1,
+        1130.3
+      ],
+      "steps": 3,
+      "stop_reason": "final_answer"
+    },
+    {
+      "id": "mixed_2",
+      "group": "mixed",
+      "is_paraphrased": true,
+      "success": true,
+      "answer": "A cache stores results so repeated work can be skipped. The word count is 10.",
+      "error": null,
+      "llm_calls": 3,
+      "prompt_tokens": 780,
+      "completion_tokens": 139,
+      "call_latencies": [
+        624.6,
+        1117.1,
+        522.6
+      ],
+      "steps": 3,
+      "stop_reason": "final_answer"
+    },
+    {
+      "id": "mixed_3",
+      "group": "mixed",
+      "is_paraphrased": true,
+      "success": true,
+      "answer": "A cache stores results so repeated work can be skipped. \u2014 10 words.",
+      "error": null,
+      "llm_calls": 3,
+      "prompt_tokens": 784,
+      "completion_tokens": 181,
+      "call_latencies": [
+        1066.0,
+        635.4,
+        1459.6
+      ],
+      "steps": 3,
+      "stop_reason": "final_answer"
+    },
+    {
+      "id": "unique_1",
+      "group": "unique",
+      "is_paraphrased": false,
+      "success": true,
+      "answer": "56",
+      "error": null,
+      "llm_calls": 2,
+      "prompt_tokens": 467,
+      "completion_tokens": 250,
+      "call_latencies": [
+        1060.4,
+        1162.4
+      ],
+      "steps": 2,
+      "stop_reason": "final_answer"
+    },
+    {
+      "id": "unique_2",
+      "group": "unique",
+      "is_paraphrased": false,
+      "success": true,
+      "answer": "63",
+      "error": null,
+      "llm_calls": 2,
+      "prompt_tokens": 465,
+      "completion_tokens": 68,
+      "call_latencies": [
+        595.5,
+        715.2
+      ],
+      "steps": 2,
+      "stop_reason": "final_answer"
+    },
+    {
+      "id": "unique_3",
+      "group": "unique",
+      "is_paraphrased": false,
+      "success": true,
+      "answer": "60",
+      "error": null,
+      "llm_calls": 2,
+      "prompt_tokens": 466,
+      "completion_tokens": 168,
+      "call_latencies": [
+        866.8,
+        999.7
+      ],
+      "steps": 2,
+      "stop_reason": "final_answer"
+    },
+    {
+      "id": "unique_4",
+      "group": "unique",
+      "is_paraphrased": false,
+      "success": true,
+      "answer": "9",
+      "error": null,
+      "llm_calls": 2,
+      "prompt_tokens": 466,
+      "completion_tokens": 130,
+      "call_latencies": [
+        1075.2,
+        1103.3
+      ],
+      "steps": 2,
+      "stop_reason": "final_answer"
+    },
+    {
+      "id": "unique_5",
+      "group": "unique",
+      "is_paraphrased": false,
+      "success": true,
+      "answer": "32",
+      "error": null,
+      "llm_calls": 3,
+      "prompt_tokens": 790,
+      "completion_tokens": 209,
+      "call_latencies": [
+        698.1,
+        3316.5,
+        1506.3
+      ],
+      "steps": 3,
+      "stop_reason": "final_answer"
+    },
+    {
+      "id": "unique_6",
+      "group": "unique",
+      "is_paraphrased": false,
+      "success": true,
+      "answer": "1000",
+      "error": null,
+      "llm_calls": 2,
+      "prompt_tokens": 467,
+      "completion_tokens": 149,
+      "call_latencies": [
+        1219.7,
+        803.0
+      ],
+      "steps": 2,
+      "stop_reason": "final_answer"
+    },
+    {
+      "id": "unique_7",
+      "group": "unique",
+      "is_paraphrased": false,
+      "success": true,
+      "answer": "ReAct is an agent pattern that interleaves reasoning and tool use \u2014 the model alternates between thinking through a problem and taking actions (such as calling tools or searching), then uses the results of those actions to inform the next reasoning step.",
+      "error": null,
+      "llm_calls": 2,
+      "prompt_tokens": 482,
+      "completion_tokens": 199,
+      "call_latencies": [
+        1601.2,
+        969.4
+      ],
+      "steps": 2,
+      "stop_reason": "final_answer"
+    },
+    {
+      "id": "unique_8",
+      "group": "unique",
+      "is_paraphrased": false,
+      "success": true,
+      "answer": "SQLite stores data in a single file.",
+      "error": null,
+      "llm_calls": 2,
+      "prompt_tokens": 471,
+      "completion_tokens": 52,
+      "call_latencies": [
+        5669.8,
+        1240.8
+      ],
+      "steps": 2,
+      "stop_reason": "final_answer"
+    },
+    {
+      "id": "unique_9",
+      "group": "unique",
+      "is_paraphrased": false,
+      "success": true,
+      "answer": "3",
+      "error": null,
+      "llm_calls": 2,
+      "prompt_tokens": 475,
+      "completion_tokens": 169,
+      "call_latencies": [
+        1535.3,
+        1255.2
+      ],
+      "steps": 2,
+      "stop_reason": "final_answer"
+    },
+    {
+      "id": "unique_10",
+      "group": "unique",
+      "is_paraphrased": false,
+      "success": true,
+      "answer": "3",
+      "error": null,
+      "llm_calls": 2,
+      "prompt_tokens": 469,
+      "completion_tokens": 185,
+      "call_latencies": [
+        738.5,
+        24986.9
+      ],
+      "steps": 2,
+      "stop_reason": "final_answer"
+    },
+    {
+      "id": "unique_11",
+      "group": "unique",
+      "is_paraphrased": false,
+      "success": true,
+      "answer": "60",
+      "error": null,
+      "llm_calls": 2,
+      "prompt_tokens": 481,
+      "completion_tokens": 151,
+      "call_latencies": [
+        781.7,
+        1063.8
+      ],
+      "steps": 2,
+      "stop_reason": "final_answer"
+    },
+    {
+      "id": "unique_12",
+      "group": "unique",
+      "is_paraphrased": false,
+      "success": true,
+      "answer": "2",
+      "error": null,
+      "llm_calls": 2,
+      "prompt_tokens": 479,
+      "completion_tokens": 143,
+      "call_latencies": [
+        870.4,
+        1221.4
+      ],
+      "steps": 2,
+      "stop_reason": "final_answer"
+    }
+  ]
+}

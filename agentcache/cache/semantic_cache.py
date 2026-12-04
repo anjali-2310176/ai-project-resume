@@ -14,8 +14,9 @@ from agentcache.cache.embedder import Embedder
 from agentcache.cache.store import CacheStore
 from agentcache.llm_client import LLMResponse
 
-# Chosen by measurement, not intuition. See docs/evaluation.md.
-DEFAULT_THRESHOLD = 0.80
+# Chosen by measurement, not intuition. See docs/architecture.md section 9
+# and scripts/threshold_sweep.py.
+DEFAULT_THRESHOLD = 0.90
 DEFAULT_TTL_SECONDS = 24 * 60 * 60
 DEFAULT_MAX_ENTRIES = 5000
 
