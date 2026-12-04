@@ -20,42 +20,93 @@ infrastructure engineering. The second sounds like everyone else's submission.
 
 ---
 
-## Claimable NOW (sessions 1-3 complete)
+## How ATS screening actually works
 
-These are true today and defensible line by line.
+Worth being accurate about this, because the advice online is mostly wrong.
 
-- Built a **ReAct agent** (reason, act, observe loop) with a tool registry and
-  a hand-written response parser; handles malformed tool calls, unknown tool
-  names, and hallucinated observations without crashing, with a step cap that
-  prevents runaway loops.
+Applicant Tracking Systems do not give a universal "score". Most rank you by
+**keyword overlap with the specific job description**, then a recruiter reads
+the top results. So:
 
-- Hardened an LLM-driven tool against **untrusted model output**: the
-  arithmetic tool parses expressions to an AST and permits only arithmetic
-  nodes instead of calling `eval()`, with unit tests proving code-injection
-  attempts are rejected.
+- There is no resume that scores 90+ everywhere. There is a resume that scores
+  high **for a given JD**, which means re-ordering keywords per application.
+- Mirror the JD's exact words. If it says "LLM", write LLM. If it says "large
+  language models", write both: "large language model (LLM)".
+- Formatting matters more than people think. Plain single-column layout,
+  standard headings (Experience, Projects, Skills, Education), no tables, text
+  boxes, columns, headers/footers, icons or graphics. Those break parsers.
+- Submit .docx unless the portal demands PDF.
+- Put a metric in every bullet. Recruiters scan for numbers.
 
-- Built a **benchmark harness** measuring p50/p95 latency, token cost, and task
-  success across a 36-task suite, with per-task checkpointing and resume so a
-  provider quota failure cannot lose a completed run.
-
-- Designed a **provider-agnostic LLM client** on the OpenAI-compatible API
-  format; swapped providers three times mid-project (Groq, Gemini, OpenRouter)
-  with zero application code changes.
-
-## Claimable AFTER session 4 (the cache)
-
-Fill in the real measured numbers. Do not guess them.
-
-- Implemented a **semantic cache** that embeds prompts locally with MiniLM and
-  serves near-duplicate queries from SQLite, cutting LLM API calls by **__%**
-  and p95 latency by **__%** across a 36-task agent benchmark while retaining
-  **__%** task success.
-
-- Chose the similarity threshold by measurement rather than intuition, sweeping
-  __ values against __ hand-labelled prompt pairs and selecting on the
-  hit-rate versus wrong-answer tradeoff.
+The bullets below are written keyword-dense **and** defensible. Never use one
+whose number you cannot reproduce.
 
 ---
+
+## Claimable NOW (measured, sessions 1-5 complete)
+
+Pick 3-4. Each is true today.
+
+1. Built an automated **benchmark harness** in **Python** measuring p50/p95
+   **latency**, token **cost**, and task success across a 36-task agent suite;
+   established a 74-call, 23K-token baseline at **100% task success**, with
+   per-task checkpointing and resume that survives **API rate-limit** failures
+   mid-run.
+
+2. Selected the cache similarity threshold **empirically**, sweeping six values
+   and measuring **precision** against labelled prompt groups; chose 0.90 for
+   **100% precision with zero incorrect cached responses**, documenting the
+   full hit-rate versus precision tradeoff.
+
+3. Implemented a **ReAct (reason-act-observe) agent loop** with **tool
+   calling**, step limits, and recovery from malformed tool calls, hallucinated
+   observations, and unknown tool names.
+
+4. Hardened **LLM**-driven tool execution against **prompt injection** by
+   parsing expressions to an **AST** rather than calling `eval()` on untrusted
+   model output; verified with **unit tests** covering code-injection attempts
+   (**30 pytest tests**, external APIs mocked).
+
+5. Designed a **provider-agnostic LLM client** against the **OpenAI-compatible
+   API**, migrating across three providers (Groq, Gemini, OpenRouter) with
+   **zero application code changes**.
+
+6. Benchmarked two **embedding models** on paraphrase separation and selected a
+   128 MB **static embedding** model over a PyTorch-based transformer stack,
+   cutting the dependency footprint by roughly 94% while meeting the measured
+   similarity-separation requirement.
+
+## Claimable AFTER the cache benchmark run
+
+Fill in the measured figures. Do not estimate them.
+
+7. Engineered a **semantic caching layer** for **large language model (LLM)**
+   agent workloads: embeds prompts locally, stores **vectors** in **SQLite**,
+   and serves near-duplicate queries by **cosine similarity**, reducing
+   redundant LLM **API calls by __%** and p95 **latency by __%** while
+   retaining **__% task success**.
+
+---
+
+## Skills line (keyword density for the parser)
+
+```
+Python, Large Language Models (LLM), AI Agents, ReAct, Tool Calling,
+Embeddings, Vector Search, Semantic Similarity, Cosine Similarity, Caching,
+SQLite, NumPy, REST APIs, OpenAI API, Benchmarking, Evaluation Metrics
+(Precision/Recall, p50/p95 Latency), pytest, Unit Testing, Git
+```
+
+---
+
+## Which bullets for which role
+
+| Role in the JD | Use bullets |
+|---|---|
+| AI / LLM Engineer | 7, 2, 3 |
+| Backend / Platform | 7, 1, 5 |
+| ML Engineer | 7, 2, 6 |
+| SDE (general) | 1, 4, 3 |
 
 ## How to pick bullets
 
