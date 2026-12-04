@@ -12,7 +12,7 @@ advantage of this project.
 
 ```
 AgentCache - Semantic Caching Layer for LLM Agents
-Python, SQLite, sentence-transformers, pytest        github.com/<user>/<repo>
+Python, SQLite, NumPy, ONNX embeddings, pytest        github.com/<user>/<repo>
 ```
 
 Call it a **caching layer**, not an "AI agent project". The first sounds like
@@ -71,10 +71,10 @@ Pick 3-4. Each is true today.
    API**, migrating across three providers (Groq, Gemini, OpenRouter) with
    **zero application code changes**.
 
-6. Benchmarked two **embedding models** on paraphrase separation and selected a
-   128 MB **static embedding** model over a PyTorch-based transformer stack,
-   cutting the dependency footprint by roughly 94% while meeting the measured
-   similarity-separation requirement.
+6. Compared **embedding models** by sweeping a separate similarity threshold
+   for each; selected an **ONNX transformer** model (`bge-small-en-v1.5`) for
+   **4.7x the cache hit rate** of a static model (38.9% vs 8.3%) at identical
+   **100% precision**, at 6.6 ms per lookup and without a PyTorch dependency.
 
 ## Claimable AFTER the cache benchmark run
 
