@@ -10,12 +10,13 @@ import time
 
 import numpy as np
 
-from agentcache.cache.embedder import Embedder
+from agentcache.cache.embedder import get_embedder
 from agentcache.cache.store import CacheStore
 from agentcache.llm_client import LLMResponse
 
 # Chosen by measurement, not intuition. See docs/architecture.md section 9
 # and scripts/threshold_sweep.py.
+DEFAULT_EMBEDDER = "transformer"
 DEFAULT_THRESHOLD = 0.90
 DEFAULT_TTL_SECONDS = 24 * 60 * 60
 DEFAULT_MAX_ENTRIES = 5000
@@ -28,7 +29,7 @@ class CachedLLM:
         self,
         llm,
         store: CacheStore | None = None,
-        embedder: Embedder | None = None,
+        embedder=None,
         threshold: float = DEFAULT_THRESHOLD,
         ttl_seconds: float = DEFAULT_TTL_SECONDS,
         max_entries: int = DEFAULT_MAX_ENTRIES,
@@ -40,7 +41,7 @@ class CachedLLM:
         self.ttl_seconds = ttl_seconds
         self.max_entries = max_entries
 
-        self.embedder = embedder or Embedder()
+        self.embedder = embedder or get_embedder(DEFAULT_EMBEDDER)
         self.store = store or CacheStore(dim=self.embedder.dim)
 
         self.hits = 0

@@ -8,5 +8,6 @@ pytest>=8.0           # tests
 
 
 # Session 4
-model2vec>=0.3         # static embeddings, no PyTorch needed
+fastembed>=0.9         # ONNX transformer embeddings, no PyTorch
+model2vec>=0.3         # static embeddings, kept for the model comparison
 numpy>=1.26

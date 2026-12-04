@@ -46,11 +46,11 @@ def main() -> None:
     if args.cache:
         from agentcache.cache.semantic_cache import CachedLLM, DEFAULT_THRESHOLD
         from agentcache.cache.store import CacheStore
-        from agentcache.cache.embedder import Embedder
+        from agentcache.cache.embedder import get_embedder
 
         if args.fresh:
             Path("cache.db").unlink(missing_ok=True)
-        embedder = Embedder()
+        embedder = get_embedder("transformer")
         cache = CachedLLM(
             client,
             store=CacheStore(dim=embedder.dim),

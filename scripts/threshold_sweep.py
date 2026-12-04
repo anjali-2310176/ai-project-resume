@@ -17,10 +17,12 @@ hand-labelling anything:
     python -m scripts.threshold_sweep
 """
 
+import argparse
+
 import numpy as np
 
 from agentcache.benchmark.tasks import TASKS
-from agentcache.cache.embedder import Embedder
+from agentcache.cache.embedder import get_embedder
 
 THRESHOLDS = [0.70, 0.75, 0.80, 0.85, 0.90, 0.95]
 
@@ -62,10 +64,14 @@ def simulate(vectors: np.ndarray, threshold: float) -> dict:
 
 
 def main() -> None:
-    embedder = Embedder()
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--model", default="static", choices=["static", "transformer"])
+    args = parser.parse_args()
+
+    embedder = get_embedder(args.model)
     vectors = embedder.encode([as_prompt(t) for t in TASKS])
 
-    print(f"model   : {embedder.model_name}")
+    print(f"model   : {embedder.model_name}  (dim {embedder.dim})")
     print(f"prompts : {len(TASKS)}\n")
     print("threshold | hit rate | correct | WRONG | precision")
     print("----------|----------|---------|-------|----------")

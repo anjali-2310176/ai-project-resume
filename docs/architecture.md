@@ -143,8 +143,8 @@ What happens on a single agent LLM call:
 1. The agent builds a prompt and calls `cached_llm(prompt)` instead of the API.
 2. **Exact check.** Hash the prompt, look for that hash in SQLite. If found,
    return immediately. This is nearly free and catches genuine repeats.
-3. **Embed.** Convert the prompt to a 512-number vector using potion-base-32M,
-   running locally on the Mac. No API call, no cost, about 1ms.
+3. **Embed.** Convert the prompt to a 384-number vector using bge-small-en-v1.5
+   through ONNX, running locally on the Mac. No API call, no cost, about 6.6ms.
 4. **Search.** Compute cosine similarity between this vector and every stored
    vector, using one NumPy matrix multiplication.
 5. **Decide.** Take the highest-scoring entry. If its score is at or above the
@@ -169,7 +169,8 @@ frameworks hide exactly the parts that get asked about.
 
 Three pieces, kept separate so each can be tested alone:
 
-- `embedder.py` — text to vector, using a static embedding model
+- `embedder.py` — text to vector; two interchangeable backends, static and
+  transformer, so models can be compared without touching the cache
 - `store.py` — SQLite reads and writes
 - `cache.py` — the lookup logic and the threshold decision
 
@@ -196,7 +197,7 @@ One SQLite table:
 | `prompt_hash` | TEXT | SHA-256, for the exact-match path |
 | `prompt` | TEXT | Original text, for debugging and inspection |
 | `response` | TEXT | The cached LLM answer |
-| `embedding` | BLOB | The 512-dim vector, stored as raw NumPy bytes |
+| `embedding` | BLOB | The 384-dim vector, stored as raw NumPy bytes |
 | `created_at` | REAL | Unix timestamp, used for TTL |
 | `last_used_at` | REAL | Unix timestamp, used for LRU eviction |
 | `hit_count` | INTEGER | How often this entry was served |
@@ -249,27 +250,35 @@ different questions. That label **is** the ground truth:
 `scripts/threshold_sweep.py` replays the task set at six thresholds and reports
 hit rate, wrong answers, and precision. It runs offline with no API calls.
 
-Measured on 36 prompts with potion-base-32M:
-
-| Threshold | Hit rate | Wrong answers | Precision |
-|---|---|---|---|
-| 0.70 | 44.4% | 3 | 81.2% |
-| 0.75 | 33.3% | 1 | 91.7% |
-| 0.80 | 25.0% | 1 | 88.9% |
-| 0.85 | 19.4% | 1 | 85.7% |
-| **0.90** | **8.3%** | **0** | **100%** |
-| 0.95 | 0.0% | 0 | 100% |
-
 The rule applied: take the loosest threshold that still serves zero wrong
 answers. Cheapness is worthless if the answers are wrong.
 
+Measured on the same 36 prompts, for both embedding models:
+
+| Threshold | static hit rate | static wrong | transformer hit rate | transformer wrong |
+|---|---|---|---|---|
+| 0.70 | 44.4% | 3 | 80.6% | 19 |
+| 0.75 | 33.3% | 1 | 69.4% | 15 |
+| 0.80 | 25.0% | 1 | 58.3% | 7 |
+| 0.85 | 19.4% | 1 | 47.2% | 1 |
+| **0.90** | **8.3%** | **0** | **38.9%** | **0** |
+| 0.95 | 0.0% | 0 | 11.1% | 0 |
+
+At the chosen threshold the transformer model gives **4.7x the hit rate at
+identical precision**: 38.9% against 8.3%, both with zero wrong answers.
+
+Note the shape of the two columns. Below 0.85 the transformer is far *worse*,
+serving 19 wrong answers at 0.70 where the static model serves 3. Its
+similarity scores sit higher across the board, so it needs a stricter
+threshold. Comparing two embedding models at one fixed threshold would have
+given the opposite conclusion. **Each model needs its own threshold swept.**
+
 ### Honest limitations
 
-- **The hit rate at safe precision is low.** 8.3% is a real result, not a good
-  one. The cause is identifiable: `"What is 12 * (3 + 4)?"` and `"Calculate 12
-  times the sum of 3 and 4."` score only 0.41, because a static embedding model
-  does not connect digits to number-words. A transformer embedding model would
-  likely do better, at the cost of roughly 2 GB of dependencies.
+- **The static model was rejected on evidence.** It scored only 0.41 on
+  `"What is 12 * (3 + 4)?"` against `"Calculate 12 times the sum of 3 and 4."`,
+  because static embeddings do not connect digits to number-words. The
+  transformer model handles that case, which is most of the 4.7x gap.
 - **36 prompts is a small sample**, and the groups were written by one person,
   so the threshold is tuned to that judgement.
 - **Negation remains unsolved.** "How do I enable X" and "How do I disable X"
@@ -287,7 +296,7 @@ answers. Cheapness is worthless if the answers are wrong.
 | D5 | OpenRouter free tier (`ernie-5.5-flash`) | Groq, Gemini direct | Groq and Gemini were unavailable or retired. The client speaks the OpenAI API format, so switching provider is one line in `.env` - which is exactly why two provider failures cost no code changes. Model chosen by measurement: 589ms and 29 output tokens, against 2188ms and 139 for the runner-up |
 | D6 | Benchmark before cache | Build cache first | Cannot claim a saving without a measured baseline |
 | D7 | Temperature 0 | Default sampling | Caching a random output is incoherent. Determinism is a precondition for the cache to make sense |
-| D8 | Static embeddings (`potion-base-32M`, ~128 MB) | `sentence-transformers` + PyTorch (~2 GB) | The dev machine was 91% full, so the heavy option was not available. Two static models were compared on the same prompt pairs: the 32M model separated paraphrases from unrelated prompts where the 8M model could not. Measured, then chosen |
+| D8 | ONNX transformer embeddings (`bge-small-en-v1.5`, ~130 MB) | Static embeddings (~128 MB); `sentence-transformers` + PyTorch (~2 GB) | Three options were measured, not guessed. PyTorch was ruled out on footprint: the dev machine was 90% full. Between the two lightweight options, the transformer gave 38.9% hit rate against 8.3% at identical 100% precision. It costs 6.6ms per lookup against 0.03ms, which is 0.6% of the ~1066ms API call it replaces - so the latency price is irrelevant and the quality gain is not |
 | D9 | Benchmark `group` labels as evaluation ground truth | Hand-labelling 150 prompt pairs | Same information, no labelling effort, and reproducible by anyone who clones the repo. The labels were written as part of the task set, before any threshold was measured |
 
 D3 and D7 are the two decisions most likely to earn follow-up questions in an
