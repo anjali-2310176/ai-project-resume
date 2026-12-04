@@ -7,16 +7,48 @@ sized to finish well before the context window fills.
 
 ## Current status
 
-**Next session:** 6 (finish: cache benchmark, README, video)
-**Last completed:** 5 - threshold sweep
-**Blockers:** OpenRouter free tier is 50 requests/day. Baseline used today's.
-Run `--cache` tomorrow.
+**Last completed:** session 5 - threshold chosen by measurement
+**Next session:** 6 - cache benchmark, README, demo video
+**Date of last update:** 2026-12-04
+
+### What exists and works
+
+- `agentcache/` - config, LLM client, ReAct agent, 3 tools, semantic cache
+- 30 pytest tests, all passing, no network calls
+- Baseline benchmark complete: `results/baseline.json`
+
+### Measured so far
+
+| Metric | Baseline (no cache) |
+|---|---|
+| Tasks | 36 / 36, 100% success |
+| LLM calls | 74 |
+| Tokens | 17,941 in + 5,490 out |
+| Cost (reference pricing) | $0.00399 |
+| Latency p50 / p95 | 1066 ms / 3316 ms |
 
 Provider: OpenRouter, model `baidu/ernie-5.5-flash-preview:free`.
-Free models rate-limit (429s seen); if it blocks, switch to Ollama in `.env`.
+Embedder: `bge-small-en-v1.5` via fastembed (ONNX, no PyTorch).
+Threshold: **0.90**, chosen by sweep. 38.9% predicted hit rate, 100%
+precision, zero wrong answers. Full table in `docs/architecture.md` section 9.
 
-> Update these three lines at the end of every session. They are the first
-> thing a new chat reads.
+### Blocker
+
+OpenRouter free tier allows **50 requests per day**. The baseline used the
+2026-12-04 allowance. The cache run needs a fresh day.
+
+### First command of the next session
+
+```bash
+python -m scripts.run_benchmark --cache --fresh
+```
+
+Then compare `results/cached.json` against `results/baseline.json`.
+If the quota runs out part way, re-run with `--resume` the following day;
+progress is saved after every task.
+
+> Update this section at the end of every session. It is the first thing a
+> new chat reads.
 
 ---
 
@@ -99,22 +131,54 @@ The original plan (150 hand-labelled pairs, validation/test split, calibration)
 was cut as too heavy. Replaced with `scripts/threshold_sweep.py`, which uses the
 task set's existing `group` labels as ground truth and runs offline.
 
-Result: threshold 0.90, 8.3% hit rate, 100% precision, 0 wrong answers.
-Full table in `docs/architecture.md` section 9.
+Three embedding models were then compared on the same 36 prompts. The
+transformer model (`bge-small-en-v1.5`, ONNX) gave 38.9% hit rate against the
+static model's 8.3%, both at 100% precision and zero wrong answers.
+
+Result: embedder `bge-small-en-v1.5`, threshold **0.90**, 38.9% predicted hit
+rate, zero wrong answers. Full table in `docs/architecture.md` section 9.
+
+Key finding worth repeating in an interview: below 0.85 the transformer is
+*worse* than the static model (19 wrong answers at 0.70 against 3). Its scores
+sit higher across the range, so each model needs its own threshold swept.
+Comparing them at one fixed threshold would have given the opposite answer.
 
 ## Session 6 — Finish
 
-**Goal:** shippable.
+TTL, LRU eviction, and the mocked test suite are already done (session 4).
+What remains:
 
-- TTL expiry and LRU eviction
-- pytest suite with the LLM API mocked
-- Final benchmark: cache on vs off, all metrics
-- Plots in `results/`
-- `README.md` with architecture, results, and how to run it
-- Demo video recorded
+1. **Run the cache benchmark** - `--cache --fresh`. Needs API quota.
+2. **Compare the two runs** - calls saved, tokens saved, p95 change, and
+   whether task success held at 100%. A saving that breaks the agent is not a
+   saving.
+3. **Write `README.md`** - one-sentence summary, the ASCII diagram from
+   `docs/architecture.md`, the results table, how to run it, and the
+   limitations below.
+4. **Fill in resume bullet 7** in `docs/resume-pointers.md` with the real
+   numbers. It is the only bullet still blank.
+5. **Record the demo video** - shot list in `docs/demo-video.md`.
 
 **Done when:** a stranger can clone the repo, read the README, and understand
 both what it does and what the numbers mean.
+
+### Limitations to state honestly in the README
+
+- Negation is unsolved: "enable logging" and "disable logging" score 0.737,
+  higher than some genuine paraphrases. No threshold separates them.
+- 36 prompts is a small sample, and one person wrote the group labels.
+- The task set deliberately contains paraphrase clusters, so the hit rate
+  reflects that mix. The mix is declared in `agentcache/benchmark/tasks.py`.
+
+### Cleaning up afterwards
+
+The project uses about 513 MB (venv plus cached model weights). After the
+video is recorded, both can be removed and the repo still works for anyone
+who clones it:
+
+```bash
+rm -rf .venv ~/.cache/huggingface
+```
 
 ---
 
