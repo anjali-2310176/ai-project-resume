@@ -180,6 +180,16 @@ who clones it:
 rm -rf .venv ~/.cache/huggingface
 ```
 
+**Also remove Ollama** (installed in session 6 for the local model, ~2 GB):
+
+```bash
+pkill ollama                 # stop the server if running
+brew uninstall ollama
+rm -rf ~/.ollama             # downloaded model weights
+```
+
+> REMINDER: do this cleanup once the project is complete.
+
 ---
 
 ## Rules that apply every session

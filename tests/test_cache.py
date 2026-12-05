@@ -181,3 +181,58 @@ def test_stats_report_the_headline_numbers(store):
     stats = cache.stats()
     assert stats["cache_hit_rate_pct"] == 50.0
     assert stats["cache_entries"] == 1
+
+
+# --- Regression tests for the bug found in the first cached benchmark run ---
+# The cache embedded the whole agent transcript. Two transcripts that differed
+# only in one tool result embedded almost identically, so the agent was served
+# the reply meant for the other one and looped until the step limit.
+
+
+def test_different_tool_result_is_never_a_semantic_hit(store):
+    task = "Task: What is 2 to the power of 10?"
+    error_step = task + "\nAction: calculator\nObservation: Error: '^' not supported\n"
+    good_step = task + "\nAction: calculator\nObservation: 1024\n"
+    # Same question, so the question embeds identically in both prompts.
+    cache = make_cache(store, {}, threshold=0.80)
+
+    cache.complete(error_step)
+    reply = cache.complete(good_step)
+
+    assert reply.text == "answer-2"
+    assert cache.semantic_hits == 0
+    assert cache.llm.calls == 2
+
+
+def test_paraphrased_task_with_same_history_is_a_semantic_hit(store):
+    history = "\nAction: calculator\nObservation: 84\n"
+    vectors = {
+        "Task: What is 12 * (3 + 4)?": [1.0, 0.0, 0.0],
+        "Task: Calculate 12 times the sum of 3 and 4.": [0.95, 0.31, 0.0],
+    }
+    cache = make_cache(store, vectors, threshold=0.80)
+
+    cache.complete("Task: What is 12 * (3 + 4)?" + history)
+    reply = cache.complete("Task: Calculate 12 times the sum of 3 and 4." + history)
+
+    assert reply.text == "answer-1"
+    assert cache.semantic_hits == 1
+
+
+def test_old_cache_file_without_context_column_still_opens(tmp_path):
+    import sqlite3
+
+    path = str(tmp_path / "old.db")
+    conn = sqlite3.connect(path)
+    conn.execute(
+        "CREATE TABLE entries (id INTEGER PRIMARY KEY, prompt_hash TEXT UNIQUE, "
+        "prompt TEXT, response TEXT, embedding BLOB, created_at REAL, "
+        "last_used_at REAL, hit_count INTEGER DEFAULT 0)"
+    )
+    conn.commit()
+    conn.close()
+
+    s = CacheStore(path=path, dim=3)
+    matrix, ids = s.load_vectors("anything")
+    assert ids == []
+    s.close()

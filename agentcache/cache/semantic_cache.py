@@ -57,6 +57,20 @@ class CachedLLM:
     def _hash(prompt: str, system: str | None) -> str:
         return hashlib.sha256(f"{system or ''}\n---\n{prompt}".encode()).hexdigest()
 
+    @staticmethod
+    def _split(prompt: str, system: str | None) -> tuple[str, str]:
+        """Split a prompt into (question, context hash).
+
+        The agent's prompt is the task on the first line, then every step so
+        far. Only the question is compared by meaning: that is what the
+        threshold sweep measured. The steps are compared exactly, through a
+        hash, because one changed tool result changes what the right next move
+        is, while barely changing the embedding.
+        """
+        question, _, history = prompt.partition("\n")
+        context = hashlib.sha256(f"{system or ''}\n---\n{history}".encode()).hexdigest()
+        return question, context
+
     @property
     def hit_rate(self) -> float:
         total = self.hits + self.misses
@@ -76,12 +90,14 @@ class CachedLLM:
         if entry:
             self.store.delete(entry.id)  # expired
 
-        # Stage 2: semantic match.
-        matrix, ids = self.store.load_vectors()
+        # Stage 2: semantic match on the question, among entries whose agent
+        # history is exactly the same.
+        question, context = self._split(prompt, system)
+        matrix, ids = self.store.load_vectors(context)
         if len(ids) == 0:
             return None, "miss"
 
-        query = self.embedder.encode_one(prompt)
+        query = self.embedder.encode_one(question)
         # Vectors are unit length, so this dot product IS cosine similarity.
         scores = matrix @ query
         best = int(np.argmax(scores))
@@ -125,8 +141,9 @@ class CachedLLM:
         response = self.llm.complete(prompt, system=system, temperature=temperature)
 
         try:
-            vector = self.embedder.encode_one(prompt)
-            self.store.add(self._hash(prompt, system), prompt, response.text, vector)
+            question, context = self._split(prompt, system)
+            vector = self.embedder.encode_one(question)
+            self.store.add(self._hash(prompt, system), prompt, response.text, vector, context)
             self.store.evict_lru(self.max_entries)
         except Exception:
             pass  # a failed write must not fail the request

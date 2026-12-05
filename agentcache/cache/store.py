@@ -21,6 +21,7 @@ CREATE TABLE IF NOT EXISTS entries (
     prompt        TEXT NOT NULL,
     response      TEXT NOT NULL,
     embedding     BLOB NOT NULL,
+    context_hash  TEXT NOT NULL DEFAULT '',
     created_at    REAL NOT NULL,
     last_used_at  REAL NOT NULL,
     hit_count     INTEGER NOT NULL DEFAULT 0
@@ -45,6 +46,11 @@ class CacheStore:
         self.conn = sqlite3.connect(path)
         self.conn.row_factory = sqlite3.Row
         self.conn.executescript(SCHEMA)
+        # Older cache files predate context_hash. Add it rather than crash.
+        columns = {r["name"] for r in self.conn.execute("PRAGMA table_info(entries)")}
+        if "context_hash" not in columns:
+            self.conn.execute("ALTER TABLE entries ADD COLUMN context_hash TEXT NOT NULL DEFAULT ''")
+        self.conn.execute("CREATE INDEX IF NOT EXISTS idx_context_hash ON entries(context_hash)")
         self.conn.commit()
 
     def get_by_hash(self, prompt_hash: str) -> Entry | None:
@@ -54,14 +60,20 @@ class CacheStore:
         ).fetchone()
         return Entry(row["id"], row["prompt"], row["response"], row["created_at"]) if row else None
 
-    def load_vectors(self) -> tuple[np.ndarray, list[int]]:
-        """All stored vectors as one matrix, plus their row ids.
+    def load_vectors(self, context_hash: str = "") -> tuple[np.ndarray, list[int]]:
+        """Stored vectors that share this context, as one matrix, plus row ids.
+
+        Only entries whose agent history is identical are candidates. Without
+        this filter, two transcripts that differ in one tool result (an error
+        versus the right answer) embed almost identically and get confused.
 
         Loading everything looks wasteful but is not at this scale: a few
         thousand rows of 512 floats is a handful of megabytes, and one matrix
         multiply over it takes about two milliseconds.
         """
-        rows = self.conn.execute("SELECT id, embedding FROM entries").fetchall()
+        rows = self.conn.execute(
+            "SELECT id, embedding FROM entries WHERE context_hash = ?", (context_hash,)
+        ).fetchall()
         if not rows:
             return np.zeros((0, self.dim), dtype=np.float32), []
         matrix = np.vstack([np.frombuffer(r["embedding"], dtype=np.float32) for r in rows])
@@ -73,13 +85,29 @@ class CacheStore:
         ).fetchone()
         return Entry(row["id"], row["prompt"], row["response"], row["created_at"]) if row else None
 
-    def add(self, prompt_hash: str, prompt: str, response: str, embedding: np.ndarray) -> None:
+    def add(
+        self,
+        prompt_hash: str,
+        prompt: str,
+        response: str,
+        embedding: np.ndarray,
+        context_hash: str = "",
+    ) -> None:
         now = time.time()
         self.conn.execute(
             "INSERT OR REPLACE INTO entries "
-            "(prompt_hash, prompt, response, embedding, created_at, last_used_at, hit_count) "
-            "VALUES (?, ?, ?, ?, ?, ?, 0)",
-            (prompt_hash, prompt, response, embedding.astype(np.float32).tobytes(), now, now),
+            "(prompt_hash, prompt, response, embedding, context_hash, "
+            "created_at, last_used_at, hit_count) "
+            "VALUES (?, ?, ?, ?, ?, ?, ?, 0)",
+            (
+                prompt_hash,
+                prompt,
+                response,
+                embedding.astype(np.float32).tobytes(),
+                context_hash,
+                now,
+                now,
+            ),
         )
         self.conn.commit()
 
