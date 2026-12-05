@@ -7,48 +7,37 @@ sized to finish well before the context window fills.
 
 ## Current status
 
-**Last completed:** session 5 - threshold chosen by measurement
-**Next session:** 6 - cache benchmark, README, demo video
-**Date of last update:** 2026-12-04
+**Last completed:** session 6 - cache fixed, benchmarked, README and resume done
+**Next:** demo video (optional), push to GitHub, then cleanup
+**Date of last update:** 2026-12-05
 
-### What exists and works
+### Final measured results (local `qwen2.5:3b` via Ollama)
 
-- `agentcache/` - config, LLM client, ReAct agent, 3 tools, semantic cache
-- 30 pytest tests, all passing, no network calls
-- Baseline benchmark complete: `results/baseline.json`
+| Metric | Baseline | Cache on | Change |
+|---|---|---|---|
+| Task success | 97.2% | 100% | held |
+| API calls | 74 | 44 | -40.5% |
+| Tokens | 19,768 | 11,558 | -41.5% |
+| Latency p95 | 5489 ms | 4357 ms | -20.6% |
 
-### Measured so far
+Files: `results/local_baseline.json`, `results/local_cached.json`.
+The first OpenRouter cached run (`results/cached.json`, 75% success) exposed
+the transcript-matching bug; see README "The bug the first run found".
 
-| Metric | Baseline (no cache) |
-|---|---|
-| Tasks | 36 / 36, 100% success |
-| LLM calls | 74 |
-| Tokens | 17,941 in + 5,490 out |
-| Cost (reference pricing) | $0.00399 |
-| Latency p50 / p95 | 1066 ms / 3316 ms |
+### What changed in session 6
 
-Provider: OpenRouter, model `baidu/ernie-5.5-flash-preview:free`.
-Embedder: `bge-small-en-v1.5` via fastembed (ONNX, no PyTorch).
-Threshold: **0.90**, chosen by sweep. 38.9% predicted hit rate, 100%
-precision, zero wrong answers. Full table in `docs/architecture.md` section 9.
+- Switched to local Ollama to escape the 50 requests/day limit
+- Cache now matches the task line semantically and agent history exactly
+- Calculator reads `^` as power (the 3B model writes 2^10)
+- 34 tests pass: `python -m pytest tests`
 
-### Blocker
+### Remaining
 
-OpenRouter free tier allows **50 requests per day**. The baseline used the
-2026-12-04 allowance. The cache run needs a fresh day.
-
-### First command of the next session
-
-```bash
-python -m scripts.run_benchmark --cache --fresh
-```
-
-Then compare `results/cached.json` against `results/baseline.json`.
-If the quota runs out part way, re-run with `--resume` the following day;
-progress is saved after every task.
-
-> Update this section at the end of every session. It is the first thing a
-> new chat reads.
+1. Record demo video - `docs/demo-video.md` (optional for applications)
+2. Push to GitHub (ask first)
+3. `docs/architecture.md` diagram still shows Groq/MiniLM/file_reader - the
+   README has the correct one
+4. **Cleanup: remove Ollama, venv and model weights** - see below
 
 ---
 

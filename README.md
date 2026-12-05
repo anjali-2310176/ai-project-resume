@@ -27,24 +27,64 @@ using sentence embeddings and cosine similarity, so it catches both.
 
 ## Results
 
-Same 36 tasks, run once without the cache and once with it.
+Same 36 tasks, same model (`qwen2.5:3b`, run locally with Ollama), once with
+the cache off and once with it on.
 
 | Metric | Baseline (no cache) | Cache on | Change |
 |---|---|---|---|
-| Task success | 36 / 36 (100%) | _TBD_ | _TBD_ |
-| LLM API calls | 74 | _TBD_ | _TBD_ |
-| Tokens (in + out) | 17,941 + 5,490 | _TBD_ | _TBD_ |
-| Cost (reference pricing) | $0.00399 | _TBD_ | _TBD_ |
-| Latency p50 | 1066 ms | _TBD_ | _TBD_ |
-| Latency p95 | 3316 ms | _TBD_ | _TBD_ |
-| Cache hit rate | n/a | _TBD_ | |
-| Wrong cached answers | n/a | _TBD_ | |
+| Task success | 35 / 36 (97.2%) | 36 / 36 (100%) | held |
+| LLM API calls | 74 | 44 | **-40.5%** |
+| Tokens (in + out) | 19,768 | 11,558 | **-41.5%** |
+| Cost (reference pricing) | $0.002805 | $0.001614 | **-42.5%** |
+| Latency p50 | 3079 ms | 2267 ms | **-26.4%** |
+| Latency p95 | 5489 ms | 4357 ms | **-20.6%** |
+| Cache hit rate | n/a | 40.5% (30 of 74 calls) | |
+| Cache lookup p50 | n/a | 7.7 ms | |
 
-Raw data: [`results/baseline.json`](results/baseline.json) and
-`results/cached.json`.
+Raw data: [`results/local_baseline.json`](results/local_baseline.json) and
+[`results/local_cached.json`](results/local_cached.json).
 
 **Task success is the number that matters most.** Saving money by serving
-wrong answers is not a saving.
+wrong answers is not a saving. The measured hit rate (40.5%) matches the
+offline sweep's prediction (38.9%).
+
+One baseline task (`search_embedding_2`) failed without the cache and passed
+with it, because it was served the correct answer from a paraphrase solved
+earlier. That's a side effect of the task order, not something the cache is
+designed to do, so the honest claim is that success **held**, not that it
+improved.
+
+---
+
+## The bug the first run found
+
+The first cached run, on a hosted model, dropped task success from 100% to
+**75%**. The cause was a mismatch between what was evaluated and what the
+cache actually sees:
+
+- The threshold sweep tested **bare task prompts** only.
+- The real cache received the agent's **whole transcript**: the task plus every
+  Thought, Action and Observation so far.
+
+Two transcripts that differ in one tool result embed almost identically:
+
+```
+...Observation: Error: '^' not supported   -> stored reply: "retry with **"
+...Observation: 1024                        -> similarity 0.927, served that reply
+```
+
+The agent was told to retry forever and hit the step limit, and other tasks
+received a different task's final answer.
+
+**The fix:** split each prompt in two. The **task line** is compared by
+meaning at the 0.90 threshold, which is exactly what the sweep measured.
+**Everything after it** is compared exactly, by hash. A paraphrased question
+still reuses the whole cached run, because its steps replay identically, but a
+different tool result can never be confused with another. Three regression
+tests in `tests/test_cache.py` lock this in.
+
+Lesson: an offline evaluation is only valid if it sees the same inputs as
+production.
 
 ---
 
@@ -67,18 +107,20 @@ wrong answers is not a saving.
   ┌──────────────────────────────────────────────────────────┐
   │                       AgentCache                          │
   │   1. exact match        (SHA-256 of the prompt)           │
-  │   2. embed prompt       (bge-small-en-v1.5, ONNX, local)  │
-  │   3. cosine similarity  (one NumPy matrix multiply)       │
-  │   4. score >= 0.90 ?    yes → HIT, return stored answer   │
+  │   2. split: task line + agent history so far              │
+  │   3. history must match exactly (SHA-256)                 │
+  │   4. embed task line    (bge-small-en-v1.5, ONNX, local)  │
+  │      cosine similarity  (one NumPy matrix multiply)       │
+  │   5. score >= 0.90 ?    yes → HIT, return stored answer   │
   │                         no  → MISS, call API, store it    │
   │   expiry: TTL (24 h)    eviction: LRU (5,000 entries)     │
   └──────────┬──────────────────────────────────┬────────────┘
              │ miss                             │ read / write
              ▼                                  ▼
   ┌────────────────────┐            ┌──────────────────────────┐
-  │  LLM API           │            │  SQLite (cache.db)       │
-  │  OpenRouter, free  │            │  prompt, response,       │
-  │  tier              │            │  vector as BLOB, times   │
+  │  LLM               │            │  SQLite (cache.db)       │
+  │  Ollama (local) or │            │  prompt, response,       │
+  │  any OpenAI-style  │            │  vector as BLOB, times   │
   └────────────────────┘            └──────────────────────────┘
 ```
 
@@ -133,7 +175,9 @@ conclusion.
 
 ## Running it
 
-Needs Python 3.11 and a free [OpenRouter](https://openrouter.ai) API key.
+Needs Python 3.11 and [Ollama](https://ollama.com) (free, runs the model
+locally, no API key or rate limit). Any OpenAI-compatible provider also works:
+Groq, Gemini and OpenRouter are supported by changing `LLM_PROVIDER` in `.env`.
 
 ```bash
 git clone https://github.com/anjali-2310176/ai-project-resume.git
@@ -141,7 +185,10 @@ cd ai-project-resume
 python -m venv .venv && source .venv/bin/activate
 pip install -r requirements.txt
 
-cp .env.example .env          # then put your key in .env
+cp .env.example .env          # set LLM_PROVIDER=ollama
+
+brew install ollama && ollama serve &   # macOS
+ollama pull qwen2.5:3b
 ```
 
 ```bash
@@ -150,11 +197,11 @@ python -m scripts.run_agent "What is 12 * (3 + 4)?"  # watch the agent think
 python -m scripts.threshold_sweep                    # offline, no API calls
 python -m scripts.run_benchmark                      # baseline, cache off
 python -m scripts.run_benchmark --cache --fresh      # cache on, empty cache
-pytest                                               # 30 tests, no network
+python -m pytest tests                               # 34 tests, no network
 ```
 
-The free tier allows 50 requests a day. If a run stops part way, continue it
-with `--resume`. Progress is saved after every task.
+If a run stops part way (for example, a hosted free tier's daily limit),
+continue it with `--resume`. Progress is saved after every task.
 
 ---
 
@@ -163,6 +210,9 @@ with `--resume`. Progress is saved after every task.
 - **Negation is unsolved.** "Enable logging" and "disable logging" score 0.737,
   higher than some real paraphrases. No threshold separates them.
 - **Small sample.** 36 prompts, and one person wrote the group labels.
+- **Small model.** Results are from a 3B-parameter local model. Absolute
+  latencies depend on the machine (an M1 MacBook here); the percentage savings
+  are the transferable result.
 - **The hit rate depends on the task mix.** The task set deliberately contains
   paraphrase clusters, as declared in `agentcache/benchmark/tasks.py`. Real
   workloads may repeat more or less.

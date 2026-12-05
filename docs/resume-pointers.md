@@ -12,7 +12,7 @@ advantage of this project.
 
 ```
 AgentCache - Semantic Caching Layer for LLM Agents
-Python, SQLite, NumPy, ONNX embeddings, pytest        github.com/<user>/<repo>
+Python, SQLite, NumPy, ONNX embeddings, Ollama, pytest        github.com/<user>/<repo>
 ```
 
 Call it a **caching layer**, not an "AI agent project". The first sounds like
@@ -43,20 +43,32 @@ whose number you cannot reproduce.
 
 ---
 
-## Claimable NOW (measured, sessions 1-5 complete)
+## Final bullets (all measured, session 6 complete)
 
-Pick 3-4. Each is true today.
+Every number below is in `results/` or `docs/architecture.md` and can be
+reproduced with the commands in the README.
+
+7. Engineered a **semantic caching layer** for **large language model (LLM)**
+   agents that embeds prompts locally, stores **vectors** in **SQLite**, and
+   serves paraphrased queries by **cosine similarity**; cut LLM **API calls by
+   40.5%**, tokens by 41.5%, and p95 **latency by 20.6%** across a 36-task
+   benchmark while holding **100% task success**.
+
+2. Selected the similarity threshold **empirically** by sweeping six values
+   against labelled prompt groups; an **ONNX transformer embedding** model gave
+   **4.7x the hit rate** of a static model (38.9% vs 8.3%) at **100%
+   precision**, and the predicted hit rate matched the live run (40.5%).
+
+8. Diagnosed a production-style **evaluation mismatch**: the first live run
+   dropped task success to 75% because the cache matched whole agent
+   transcripts the offline eval never saw; redesigned matching (semantic on the
+   question, exact hash on agent state) and restored **100% success**, locked
+   in with **regression tests**.
 
 1. Built an automated **benchmark harness** in **Python** measuring p50/p95
-   **latency**, token **cost**, and task success across a 36-task agent suite;
-   established a 74-call, 23K-token baseline at **100% task success**, with
-   per-task checkpointing and resume that survives **API rate-limit** failures
-   mid-run.
-
-2. Selected the cache similarity threshold **empirically**, sweeping six values
-   and measuring **precision** against labelled prompt groups; chose 0.90 for
-   **100% precision with zero incorrect cached responses**, documenting the
-   full hit-rate versus precision tradeoff.
+   **latency**, token **cost**, and task success across a 36-task agent suite,
+   with per-task checkpointing and resume that survives **API rate-limit**
+   failures mid-run.
 
 3. Implemented a **ReAct (reason-act-observe) agent loop** with **tool
    calling**, step limits, and recovery from malformed tool calls, hallucinated
@@ -64,27 +76,11 @@ Pick 3-4. Each is true today.
 
 4. Hardened **LLM**-driven tool execution against **prompt injection** by
    parsing expressions to an **AST** rather than calling `eval()` on untrusted
-   model output; verified with **unit tests** covering code-injection attempts
-   (**30 pytest tests**, external APIs mocked).
+   model output; verified with **34 pytest tests** (external APIs mocked).
 
-5. Designed a **provider-agnostic LLM client** against the **OpenAI-compatible
-   API**, migrating across three providers (Groq, Gemini, OpenRouter) with
-   **zero application code changes**.
-
-6. Compared **embedding models** by sweeping a separate similarity threshold
-   for each; selected an **ONNX transformer** model (`bge-small-en-v1.5`) for
-   **4.7x the cache hit rate** of a static model (38.9% vs 8.3%) at identical
-   **100% precision**, at 6.6 ms per lookup and without a PyTorch dependency.
-
-## Claimable AFTER the cache benchmark run
-
-Fill in the measured figures. Do not estimate them.
-
-7. Engineered a **semantic caching layer** for **large language model (LLM)**
-   agent workloads: embeds prompts locally, stores **vectors** in **SQLite**,
-   and serves near-duplicate queries by **cosine similarity**, reducing
-   redundant LLM **API calls by __%** and p95 **latency by __%** while
-   retaining **__% task success**.
+5. Designed a **provider-agnostic LLM client** on the **OpenAI-compatible
+   API**, running across four providers (Groq, Gemini, OpenRouter, and a local
+   **Ollama** model) with **zero application code changes**.
 
 ---
 
@@ -103,10 +99,10 @@ SQLite, NumPy, REST APIs, OpenAI API, Benchmarking, Evaluation Metrics
 
 | Role in the JD | Use bullets |
 |---|---|
-| AI / LLM Engineer | 7, 2, 3 |
-| Backend / Platform | 7, 1, 5 |
-| ML Engineer | 7, 2, 6 |
-| SDE (general) | 1, 4, 3 |
+| AI / LLM Engineer | 7, 8, 2, 3 |
+| Backend / Platform | 7, 8, 1, 5 |
+| ML Engineer | 7, 2, 8 |
+| SDE (general) | 7, 1, 4 |
 
 ## How to pick bullets
 
@@ -147,6 +143,15 @@ two milliseconds. FAISS would add a dependency and index tuning for no gain at
 this scale. I would reach for approximate search when the entry count made
 brute force too slow.
 
+**"Did anything go wrong?"**
+Yes. The offline sweep predicted zero wrong answers, but the first live run
+dropped success to 75%. The sweep only tested bare questions, while the real
+cache saw whole agent transcripts. Two transcripts differing in one tool
+result, an error versus 1024, scored 0.927 and got confused, so the agent
+looped. I fixed it by matching the question semantically and the agent's
+history exactly, added regression tests, and re-ran: 100% success, 40.5% fewer
+calls. The lesson: an offline eval must see the same inputs as production.
+
 **"What is the weakest part?"**
 The labelled set is small and I labelled it myself, so the threshold could be
 overfitted to my own judgement. With more time I would add a second annotator
@@ -172,5 +177,5 @@ things, and this project demonstrates all three:
 | Treats model output as untrusted | AST-based tool parsing, injection tests |
 
 The thing to avoid saying is "I built an AI agent". Everyone says that. Say
-"I built a caching layer that cut agent inference cost by __%, and here is how
-I measured it."
+"I built a caching layer that cut agent API calls by 40%, without losing a
+single task, and here is how I measured it."
