@@ -39,3 +39,7 @@ def test_every_tool_has_a_description():
     for tool in TOOLS.values():
         assert tool.description
         assert "Input:" in tool.description
+
+
+def test_caret_is_read_as_a_power():
+    assert calculator("2^10") == "1024"

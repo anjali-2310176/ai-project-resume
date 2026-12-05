@@ -18,6 +18,9 @@ _ALLOWED_OPS = {
     ast.Mult: operator.mul,
     ast.Div: operator.truediv,
     ast.Pow: operator.pow,
+    # Models often write 2^10 for a power. In Python ^ is XOR, which never
+    # makes sense in an arithmetic tool, so it is read as a power here.
+    ast.BitXor: operator.pow,
     ast.Mod: operator.mod,
     ast.USub: operator.neg,
     ast.UAdd: operator.pos,
