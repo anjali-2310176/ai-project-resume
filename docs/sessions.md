@@ -34,10 +34,11 @@ the transcript-matching bug; see README "The bug the first run found".
 ### Remaining
 
 1. Record demo video - `docs/demo-video.md` (optional for applications)
-2. Push to GitHub (ask first)
+2. ~~Push to GitHub~~ done 2026-12-05
 3. `docs/architecture.md` diagram still shows Groq/MiniLM/file_reader - the
    README has the correct one
-4. **Cleanup: remove Ollama, venv and model weights** - see below
+4. Cleanup: Ollama **removed** 2026-12-05 (1.8 GB). `.env` set back to
+   OpenRouter. Still optional: `rm -rf .venv ~/.cache/huggingface`
 
 ---
 
