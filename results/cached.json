@@ -1,0 +1,652 @@
+{
+  "summary": {
+    "label": "cache on",
+    "tasks": 36,
+    "llm_calls": 84,
+    "prompt_tokens": 8624,
+    "completion_tokens": 2414,
+    "total_tokens": 11038,
+    "cost_usd": 0.001828,
+    "latency_p50_ms": 86.9,
+    "latency_p95_ms": 2631.0,
+    "success_rate_pct": 75.0,
+    "success_rate_paraphrased_pct": 75.0,
+    "success_rate_unique_pct": 75.0,
+    "retries": 7,
+    "complete": true,
+    "cache_hit_rate_pct": 56.0,
+    "cache_hits": 47,
+    "cache_exact_hits": 0,
+    "cache_semantic_hits": 47,
+    "cache_misses": 37,
+    "cache_entries": 37,
+    "cache_threshold": 0.9,
+    "cache_lookup_p50_ms": 17.88
+  },
+  "tasks": [
+    {
+      "id": "math_a_1",
+      "group": "math_a",
+      "is_paraphrased": true,
+      "success": true,
+      "answer": "84",
+      "error": null,
+      "llm_calls": 2,
+      "prompt_tokens": 479,
+      "completion_tokens": 152,
+      "call_latencies": [
+        11725.4,
+        1020.4
+      ],
+      "steps": 2,
+      "stop_reason": "final_answer"
+    },
+    {
+      "id": "math_a_2",
+      "group": "math_a",
+      "is_paraphrased": true,
+      "success": true,
+      "answer": "84",
+      "error": null,
+      "llm_calls": 2,
+      "prompt_tokens": 222,
+      "completion_tokens": 120,
+      "call_latencies": [
+        913.3,
+        28.3
+      ],
+      "steps": 2,
+      "stop_reason": "final_answer"
+    },
+    {
+      "id": "math_a_3",
+      "group": "math_a",
+      "is_paraphrased": true,
+      "success": true,
+      "answer": "84",
+      "error": null,
+      "llm_calls": 2,
+      "prompt_tokens": 486,
+      "completion_tokens": 126,
+      "call_latencies": [
+        690.5,
+        2228.4
+      ],
+      "steps": 2,
+      "stop_reason": "final_answer"
+    },
+    {
+      "id": "math_b_1",
+      "group": "math_b",
+      "is_paraphrased": true,
+      "success": true,
+      "answer": "12",
+      "error": null,
+      "llm_calls": 2,
+      "prompt_tokens": 467,
+      "completion_tokens": 65,
+      "call_latencies": [
+        2631.0,
+        1430.2
+      ],
+      "steps": 2,
+      "stop_reason": "final_answer"
+    },
+    {
+      "id": "math_b_2",
+      "group": "math_b",
+      "is_paraphrased": true,
+      "success": true,
+      "answer": "12",
+      "error": null,
+      "llm_calls": 2,
+      "prompt_tokens": 0,
+      "completion_tokens": 0,
+      "call_latencies": [
+        5.2,
+        12.7
+      ],
+      "steps": 2,
+      "stop_reason": "final_answer"
+    },
+    {
+      "id": "math_b_3",
+      "group": "math_b",
+      "is_paraphrased": true,
+      "success": true,
+      "answer": "12",
+      "error": null,
+      "llm_calls": 2,
+      "prompt_tokens": 0,
+      "completion_tokens": 0,
+      "call_latencies": [
+        6.6,
+        16.7
+      ],
+      "steps": 2,
+      "stop_reason": "final_answer"
+    },
+    {
+      "id": "math_c_1",
+      "group": "math_c",
+      "is_paraphrased": true,
+      "success": false,
+      "answer": "Could not finish within the step limit.",
+      "error": null,
+      "llm_calls": 6,
+      "prompt_tokens": 486,
+      "completion_tokens": 148,
+      "call_latencies": [
+        935.0,
+        1675.7,
+        32.9,
+        54.0,
+        77.1,
+        102.8
+      ],
+      "steps": 6,
+      "stop_reason": "max_steps"
+    },
+    {
+      "id": "math_c_2",
+      "group": "math_c",
+      "is_paraphrased": true,
+      "success": false,
+      "answer": "Could not finish within the step limit.",
+      "error": null,
+      "llm_calls": 6,
+      "prompt_tokens": 0,
+      "completion_tokens": 0,
+      "call_latencies": [
+        9.2,
+        28.0,
+        46.7,
+        65.6,
+        86.9,
+        106.1
+      ],
+      "steps": 6,
+      "stop_reason": "max_steps"
+    },
+    {
+      "id": "math_c_3",
+      "group": "math_c",
+      "is_paraphrased": true,
+      "success": false,
+      "answer": "Could not finish within the step limit.",
+      "error": null,
+      "llm_calls": 6,
+      "prompt_tokens": 0,
+      "completion_tokens": 0,
+      "call_latencies": [
+        11.7,
+        30.0,
+        45.7,
+        65.3,
+        142.2,
+        109.6
+      ],
+      "steps": 6,
+      "stop_reason": "max_steps"
+    },
+    {
+      "id": "search_embedding_1",
+      "group": "search_embedding",
+      "is_paraphrased": true,
+      "success": true,
+      "answer": "An embedding maps text to a vector such that similar meanings end up close together in that vector space.",
+      "error": null,
+      "llm_calls": 2,
+      "prompt_tokens": 469,
+      "completion_tokens": 106,
+      "call_latencies": [
+        786.1,
+        785.4
+      ],
+      "steps": 2,
+      "stop_reason": "final_answer"
+    },
+    {
+      "id": "search_embedding_2",
+      "group": "search_embedding",
+      "is_paraphrased": true,
+      "success": true,
+      "answer": "An embedding maps text to a vector such that similar meanings end up close together in that vector space.",
+      "error": null,
+      "llm_calls": 2,
+      "prompt_tokens": 0,
+      "completion_tokens": 0,
+      "call_latencies": [
+        6.8,
+        22.0
+      ],
+      "steps": 2,
+      "stop_reason": "final_answer"
+    },
+    {
+      "id": "search_embedding_3",
+      "group": "search_embedding",
+      "is_paraphrased": true,
+      "success": true,
+      "answer": "An embedding maps text to a vector such that similar meanings end up close together in that vector space.",
+      "error": null,
+      "llm_calls": 2,
+      "prompt_tokens": 0,
+      "completion_tokens": 0,
+      "call_latencies": [
+        8.7,
+        22.7
+      ],
+      "steps": 2,
+      "stop_reason": "final_answer"
+    },
+    {
+      "id": "search_cache_1",
+      "group": "search_cache",
+      "is_paraphrased": true,
+      "success": true,
+      "answer": "A cache is a store of results that lets repeated work be skipped.",
+      "error": null,
+      "llm_calls": 2,
+      "prompt_tokens": 464,
+      "completion_tokens": 157,
+      "call_latencies": [
+        1666.1,
+        975.9
+      ],
+      "steps": 2,
+      "stop_reason": "final_answer"
+    },
+    {
+      "id": "search_cache_2",
+      "group": "search_cache",
+      "is_paraphrased": true,
+      "success": true,
+      "answer": "A cache is a store of results that lets repeated work be skipped.",
+      "error": null,
+      "llm_calls": 2,
+      "prompt_tokens": 0,
+      "completion_tokens": 0,
+      "call_latencies": [
+        6.7,
+        16.8
+      ],
+      "steps": 2,
+      "stop_reason": "final_answer"
+    },
+    {
+      "id": "search_cache_3",
+      "group": "search_cache",
+      "is_paraphrased": true,
+      "success": true,
+      "answer": "A cache is a store of results that lets repeated work be skipped.",
+      "error": null,
+      "llm_calls": 2,
+      "prompt_tokens": 0,
+      "completion_tokens": 0,
+      "call_latencies": [
+        6.0,
+        17.8
+      ],
+      "steps": 2,
+      "stop_reason": "final_answer"
+    },
+    {
+      "id": "search_python_1",
+      "group": "search_python",
+      "is_paraphrased": true,
+      "success": true,
+      "answer": "Python was created by Guido van Rossum, who began working on it in the late 1980s and released the first version in 1991.",
+      "error": null,
+      "llm_calls": 1,
+      "prompt_tokens": 213,
+      "completion_tokens": 149,
+      "call_latencies": [
+        1407.2
+      ],
+      "steps": 1,
+      "stop_reason": "final_answer"
+    },
+    {
+      "id": "search_python_2",
+      "group": "search_python",
+      "is_paraphrased": true,
+      "success": true,
+      "answer": "Python was created by Guido van Rossum, who began working on it in the late 1980s and released the first version in 1991.",
+      "error": null,
+      "llm_calls": 1,
+      "prompt_tokens": 0,
+      "completion_tokens": 0,
+      "call_latencies": [
+        9.1
+      ],
+      "steps": 1,
+      "stop_reason": "final_answer"
+    },
+    {
+      "id": "search_python_3",
+      "group": "search_python",
+      "is_paraphrased": true,
+      "success": true,
+      "answer": "Python was created by Guido van Rossum, who began working on it in the late 1980s and released the first version in 1991.",
+      "error": null,
+      "llm_calls": 1,
+      "prompt_tokens": 0,
+      "completion_tokens": 0,
+      "call_latencies": [
+        6.8
+      ],
+      "steps": 1,
+      "stop_reason": "final_answer"
+    },
+    {
+      "id": "wordcount_1",
+      "group": "wordcount",
+      "is_paraphrased": true,
+      "success": true,
+      "answer": "6",
+      "error": null,
+      "llm_calls": 2,
+      "prompt_tokens": 479,
+      "completion_tokens": 78,
+      "call_latencies": [
+        810.4,
+        657.3
+      ],
+      "steps": 2,
+      "stop_reason": "final_answer"
+    },
+    {
+      "id": "wordcount_2",
+      "group": "wordcount",
+      "is_paraphrased": true,
+      "success": true,
+      "answer": "6",
+      "error": null,
+      "llm_calls": 2,
+      "prompt_tokens": 0,
+      "completion_tokens": 0,
+      "call_latencies": [
+        10.1,
+        18.7
+      ],
+      "steps": 2,
+      "stop_reason": "final_answer"
+    },
+    {
+      "id": "wordcount_3",
+      "group": "wordcount",
+      "is_paraphrased": true,
+      "success": true,
+      "answer": "6",
+      "error": null,
+      "llm_calls": 2,
+      "prompt_tokens": 0,
+      "completion_tokens": 0,
+      "call_latencies": [
+        10.3,
+        21.2
+      ],
+      "steps": 2,
+      "stop_reason": "final_answer"
+    },
+    {
+      "id": "mixed_1",
+      "group": "mixed",
+      "is_paraphrased": true,
+      "success": false,
+      "answer": "A cache is a store of results that lets repeated work be skipped.",
+      "error": null,
+      "llm_calls": 2,
+      "prompt_tokens": 224,
+      "completion_tokens": 52,
+      "call_latencies": [
+        1322.3,
+        18.9
+      ],
+      "steps": 2,
+      "stop_reason": "final_answer"
+    },
+    {
+      "id": "mixed_2",
+      "group": "mixed",
+      "is_paraphrased": true,
+      "success": false,
+      "answer": "A cache is a store of results that lets repeated work be skipped.",
+      "error": null,
+      "llm_calls": 2,
+      "prompt_tokens": 0,
+      "completion_tokens": 0,
+      "call_latencies": [
+        9.6,
+        19.3
+      ],
+      "steps": 2,
+      "stop_reason": "final_answer"
+    },
+    {
+      "id": "mixed_3",
+      "group": "mixed",
+      "is_paraphrased": true,
+      "success": false,
+      "answer": "A cache is a store of results that lets repeated work be skipped.",
+      "error": null,
+      "llm_calls": 2,
+      "prompt_tokens": 0,
+      "completion_tokens": 0,
+      "call_latencies": [
+        9.5,
+        20.3
+      ],
+      "steps": 2,
+      "stop_reason": "final_answer"
+    },
+    {
+      "id": "unique_1",
+      "group": "unique",
+      "is_paraphrased": false,
+      "success": true,
+      "answer": "56",
+      "error": null,
+      "llm_calls": 2,
+      "prompt_tokens": 468,
+      "completion_tokens": 129,
+      "call_latencies": [
+        1414.5,
+        4322.8
+      ],
+      "steps": 2,
+      "stop_reason": "final_answer"
+    },
+    {
+      "id": "unique_2",
+      "group": "unique",
+      "is_paraphrased": false,
+      "success": true,
+      "answer": "63",
+      "error": null,
+      "llm_calls": 2,
+      "prompt_tokens": 462,
+      "completion_tokens": 186,
+      "call_latencies": [
+        630.8,
+        1549.0
+      ],
+      "steps": 2,
+      "stop_reason": "final_answer"
+    },
+    {
+      "id": "unique_3",
+      "group": "unique",
+      "is_paraphrased": false,
+      "success": false,
+      "answer": "56",
+      "error": null,
+      "llm_calls": 2,
+      "prompt_tokens": 218,
+      "completion_tokens": 41,
+      "call_latencies": [
+        772.6,
+        19.6
+      ],
+      "steps": 2,
+      "stop_reason": "final_answer"
+    },
+    {
+      "id": "unique_4",
+      "group": "unique",
+      "is_paraphrased": false,
+      "success": false,
+      "answer": "12",
+      "error": null,
+      "llm_calls": 2,
+      "prompt_tokens": 216,
+      "completion_tokens": 45,
+      "call_latencies": [
+        672.6,
+        19.2
+      ],
+      "steps": 2,
+      "stop_reason": "final_answer"
+    },
+    {
+      "id": "unique_5",
+      "group": "unique",
+      "is_paraphrased": false,
+      "success": false,
+      "answer": "Could not finish within the step limit.",
+      "error": null,
+      "llm_calls": 6,
+      "prompt_tokens": 220,
+      "completion_tokens": 68,
+      "call_latencies": [
+        1337.7,
+        17.9,
+        27.2,
+        39.6,
+        52.5,
+        65.6
+      ],
+      "steps": 6,
+      "stop_reason": "max_steps"
+    },
+    {
+      "id": "unique_6",
+      "group": "unique",
+      "is_paraphrased": false,
+      "success": true,
+      "answer": "1000",
+      "error": null,
+      "llm_calls": 1,
+      "prompt_tokens": 217,
+      "completion_tokens": 88,
+      "call_latencies": [
+        1555.8
+      ],
+      "steps": 1,
+      "stop_reason": "final_answer"
+    },
+    {
+      "id": "unique_7",
+      "group": "unique",
+      "is_paraphrased": false,
+      "success": true,
+      "answer": "ReAct is an agent pattern that interleaves reasoning and tool use.",
+      "error": null,
+      "llm_calls": 2,
+      "prompt_tokens": 478,
+      "completion_tokens": 129,
+      "call_latencies": [
+        25209.6,
+        1459.9
+      ],
+      "steps": 2,
+      "stop_reason": "final_answer"
+    },
+    {
+      "id": "unique_8",
+      "group": "unique",
+      "is_paraphrased": false,
+      "success": true,
+      "answer": "SQLite stores data in a single file.",
+      "error": null,
+      "llm_calls": 2,
+      "prompt_tokens": 471,
+      "completion_tokens": 53,
+      "call_latencies": [
+        1287.7,
+        801.9
+      ],
+      "steps": 2,
+      "stop_reason": "final_answer"
+    },
+    {
+      "id": "unique_9",
+      "group": "unique",
+      "is_paraphrased": false,
+      "success": true,
+      "answer": "3",
+      "error": null,
+      "llm_calls": 2,
+      "prompt_tokens": 470,
+      "completion_tokens": 117,
+      "call_latencies": [
+        2341.2,
+        2044.3
+      ],
+      "steps": 2,
+      "stop_reason": "final_answer"
+    },
+    {
+      "id": "unique_10",
+      "group": "unique",
+      "is_paraphrased": false,
+      "success": true,
+      "answer": "3",
+      "error": null,
+      "llm_calls": 2,
+      "prompt_tokens": 467,
+      "completion_tokens": 150,
+      "call_latencies": [
+        1767.4,
+        1632.4
+      ],
+      "steps": 2,
+      "stop_reason": "final_answer"
+    },
+    {
+      "id": "unique_11",
+      "group": "unique",
+      "is_paraphrased": false,
+      "success": true,
+      "answer": "60",
+      "error": null,
+      "llm_calls": 2,
+      "prompt_tokens": 481,
+      "completion_tokens": 169,
+      "call_latencies": [
+        2793.9,
+        1837.6
+      ],
+      "steps": 2,
+      "stop_reason": "final_answer"
+    },
+    {
+      "id": "unique_12",
+      "group": "unique",
+      "is_paraphrased": false,
+      "success": true,
+      "answer": "2",
+      "error": null,
+      "llm_calls": 2,
+      "prompt_tokens": 467,
+      "completion_tokens": 86,
+      "call_latencies": [
+        726.3,
+        1021.9
+      ],
+      "steps": 2,
+      "stop_reason": "final_answer"
+    }
+  ]
+}
