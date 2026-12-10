@@ -42,16 +42,6 @@ the transcript-matching bug; see README "The bug the first run found".
 
 ---
 
-## Starting a new chat
-
-Paste this as the first message:
-
-```
-Read CLAUDE.md and docs/sessions.md, then start the next session.
-```
-
-That is all. The repo holds the rest.
-
 ## Ending a session
 
 When context reaches about **70%**, say **"wrap up"**. Then:
@@ -63,8 +53,6 @@ When context reaches about **70%**, say **"wrap up"**. Then:
 
 Do not start a new step past 70%. Running out of context mid-step loses
 reasoning that has to be rebuilt.
-
-**Checking context in Claude Code:** run `/context`.
 
 ---
 
